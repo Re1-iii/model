@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>应用回归分析 · 期末复习讲义</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<style>
+:root{
+  --paper:#FAF8F3; --paper-2:#F2EEE4; --ink:#23262E; --ink-soft:#54585F;
+  --line:#E3DDD0; --line-soft:#EDE8DC;
+  --beta:#B07A18; --eps:#C2483A; --X:#1A8A73; --y:#3A56AB; --ink-accent:#4A4E57;
+  --beta-soft:#F6ECD8; --eps-soft:#F7E2DE; --X-soft:#DCF0EA; --y-soft:#E0E6F5; --ink-soft-bg:#ECE9E1;
+  --maxw:780px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:"Noto Sans SC","Inter",system-ui,sans-serif;
+  font-size:16.5px; line-height:1.85; -webkit-font-smoothing:antialiased;
+}
+/* reading progress */
+#progress{position:fixed; top:0; left:0; height:3px; width:0;
+  background:linear-gradient(90deg,var(--beta),var(--eps),var(--X),var(--y));
+  z-index:60; transition:width .12s ease-out}
+
+/* hero */
+.hero{padding:clamp(40px,8vw,88px) 24px clamp(28px,5vw,48px); text-align:center;
+  border-bottom:1px solid var(--line); background:
+   radial-gradient(120% 70% at 50% 0%, #FFFEFB 0%, var(--paper) 60%);
+  position:relative; overflow:hidden}
+.hero .eyebrow{font-family:"JetBrains Mono",monospace; font-size:12.5px; letter-spacing:.32em;
+  text-transform:uppercase; color:var(--ink-soft); margin-bottom:22px}
+.hero .eq{margin:6px auto 26px; font-size:clamp(34px,7vw,60px); line-height:1}
+.hero h1{font-family:"Noto Serif SC",serif; font-weight:700;
+  font-size:clamp(26px,4.6vw,40px); margin:.2em 0 .15em; letter-spacing:.01em}
+.hero .sub{font-family:"Fraunces",serif; font-style:italic; font-size:clamp(15px,2.4vw,19px);
+  color:var(--ink-soft); margin:0 0 22px}
+.hero .meta{display:flex; gap:10px 18px; flex-wrap:wrap; justify-content:center;
+  font-family:"JetBrains Mono",monospace; font-size:12px; color:var(--ink-soft); letter-spacing:.05em}
+.hero .meta span{display:inline-flex; align-items:center; gap:7px}
+.hero .meta i{width:6px;height:6px;border-radius:50%;display:inline-block}
+
+/* theme legend */
+.legend{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:24px auto 0; max-width:640px}
+.legend a{display:inline-flex; align-items:center; gap:8px; padding:7px 14px; border-radius:999px;
+  border:1px solid var(--line); background:#fff; text-decoration:none; color:var(--ink);
+  font-size:13px; font-weight:500; transition:transform .15s ease, box-shadow .15s ease}
+.legend a:hover{transform:translateY(-2px); box-shadow:0 6px 18px rgba(0,0,0,.07)}
+.legend a .dot{width:11px;height:11px;border-radius:50%}
+.legend .k{font-family:"Fraunces",serif; font-style:italic; font-weight:600}
+
+/* layout */
+.layout{display:grid; grid-template-columns:300px minmax(0,1fr); gap:0; max-width:1240px; margin:0 auto}
+.toc{position:sticky; top:0; align-self:start; height:100dvh; overflow-y:auto;
+  padding:30px 18px 60px 28px; border-right:1px solid var(--line)}
+.toc h2{font-family:"JetBrains Mono",monospace; font-size:11px; letter-spacing:.28em;
+  text-transform:uppercase; color:var(--ink-soft); margin:6px 0 16px 8px; font-weight:700}
+.toc ul{list-style:none; margin:0; padding:0}
+.toc li{margin:1px 0}
+.toc-link{display:flex; align-items:baseline; gap:11px; padding:8px 12px; border-radius:9px;
+  text-decoration:none; color:var(--ink-soft); transition:background .15s ease,color .15s ease}
+.toc-link:hover{background:var(--paper-2); color:var(--ink)}
+.toc-num{font-family:"JetBrains Mono",monospace; font-size:12px; font-weight:700;
+  min-width:20px; text-align:center; color:#fff; background:var(--ink-accent);
+  border-radius:5px; padding:1px 3px; line-height:1.5}
+.toc-link.theme-beta .toc-num{background:var(--beta)} .toc-link.theme-eps .toc-num{background:var(--eps)}
+.toc-link.theme-X .toc-num{background:var(--X)} .toc-link.theme-y .toc-num{background:var(--y)}
+.toc-link.theme-ink .toc-num{background:var(--ink-accent)}
+.toc-link.theme-all .toc-num{background:linear-gradient(135deg,var(--beta),var(--eps) 40%,var(--X) 70%,var(--y))}
+.toc-title{font-size:14px; font-weight:500; line-height:1.4}
+.toc-link.active{background:var(--ink); color:#fff}
+.toc-link.active .toc-title{color:#fff}
+.toc-tools{margin:18px 8px 0; display:flex; gap:8px; flex-wrap:wrap}
+.toc-tools button{font-family:"JetBrains Mono",monospace; font-size:11.5px; cursor:pointer;
+  border:1px solid var(--line); background:#fff; color:var(--ink-soft); border-radius:7px;
+  padding:6px 10px; transition:background .15s}
+.toc-tools button:hover{background:var(--paper-2); color:var(--ink)}
+
+/* content */
+.content{padding:clamp(28px,4vw,52px) clamp(20px,4vw,56px) 120px}
+.section{max-width:var(--maxw); margin:0 auto 10px; padding:38px 0 56px; border-bottom:1px solid var(--line-soft)}
+.section:last-child{border-bottom:none}
+.chapter-flag{display:flex; align-items:center; gap:12px; margin-bottom:6px}
+.chapter-flag .cnum{font-family:"JetBrains Mono",monospace; font-weight:700; font-size:13px;
+  color:#fff; padding:3px 9px; border-radius:6px; letter-spacing:.04em}
+.flag-beta .cnum{background:var(--beta)} .flag-eps .cnum{background:var(--eps)}
+.flag-X .cnum{background:var(--X)} .flag-y .cnum{background:var(--y)}
+.flag-ink .cnum{background:var(--ink-accent)}
+.flag-all .cnum{background:linear-gradient(135deg,var(--beta),var(--eps) 40%,var(--X) 70%,var(--y))}
+.chapter-flag .ctheme{font-family:"JetBrains Mono",monospace; font-size:11px; letter-spacing:.18em;
+  text-transform:uppercase; color:var(--ink-soft)}
+
+/* markdown typography */
+.md h1{font-family:"Noto Serif SC",serif; font-weight:700; font-size:clamp(24px,3.6vw,32px);
+  line-height:1.3; margin:.1em 0 .7em; letter-spacing:.01em}
+.md h2{font-family:"Noto Serif SC",serif; font-weight:600; font-size:21px; margin:1.9em 0 .7em;
+  padding-bottom:.32em; border-bottom:2px solid var(--line); letter-spacing:.01em}
+.md h3{font-weight:700; font-size:17.5px; margin:1.5em 0 .5em; color:var(--ink)}
+.md p{margin:.85em 0}
+.md ul,.md ol{margin:.7em 0; padding-left:1.4em}
+.md li{margin:.34em 0}
+.md li::marker{color:var(--ink-soft)}
+.md strong{font-weight:700; color:#1b1d22}
+.md a{color:var(--y)}
+.md hr{border:none; border-top:1px dashed var(--line); margin:2em 0}
+.md code{font-family:"JetBrains Mono",monospace; font-size:.86em; background:var(--paper-2);
+  padding:.12em .4em; border-radius:5px; color:#9a4221}
+.md pre{background:#2A2E37; color:#EDEAE2; padding:16px 18px; border-radius:10px; overflow-x:auto;
+  font-family:"JetBrains Mono",monospace; font-size:13.5px; line-height:1.65}
+.md pre code{background:none; color:inherit; padding:0}
+/* blockquote = the "key point" callout */
+.md blockquote{margin:1.1em 0; padding:14px 18px; border-radius:0 10px 10px 0;
+  background:var(--paper-2); border-left:4px solid var(--ink-accent); color:#34373e}
+.md blockquote p{margin:.4em 0}
+.md blockquote strong{color:var(--eps)}
+/* per-theme callout accent */
+.section.flag-beta .md blockquote{border-left-color:var(--beta); background:var(--beta-soft)}
+.section.flag-eps  .md blockquote{border-left-color:var(--eps);  background:var(--eps-soft)}
+.section.flag-X    .md blockquote{border-left-color:var(--X);    background:var(--X-soft)}
+.section.flag-y    .md blockquote{border-left-color:var(--y);    background:var(--y-soft)}
+.section.flag-ink  .md blockquote{border-left-color:var(--ink-accent); background:var(--ink-soft-bg)}
+
+/* tables */
+.md .tbl-wrap{overflow-x:auto; margin:1.2em 0; border:1px solid var(--line); border-radius:10px}
+.md table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:420px}
+.md thead th{background:var(--paper-2); font-weight:700; text-align:left; white-space:nowrap}
+.md th,.md td{padding:9px 14px; border-bottom:1px solid var(--line-soft); vertical-align:top}
+.md tbody tr:last-child td{border-bottom:none}
+.md tbody tr:nth-child(even){background:rgba(0,0,0,.018)}
+
+/* katex */
+.katex-display{margin:1em 0; overflow-x:auto; overflow-y:hidden; padding:4px 2px}
+.katex{font-size:1.04em}
+
+/* back to top */
+#totop{position:fixed; right:22px; bottom:22px; width:46px; height:46px; border-radius:50%;
+  border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; font-size:19px;
+  box-shadow:0 6px 20px rgba(0,0,0,.10); opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease; z-index:50}
+#totop.show{opacity:1; pointer-events:auto}
+#totop:hover{transform:translateY(-3px)}
+
+/* mobile nav */
+.mtoc-btn{display:none}
+@media (max-width:920px){
+  .layout{grid-template-columns:1fr}
+  .toc{position:fixed; z-index:55; top:0; left:0; width:300px; height:100dvh; background:var(--paper);
+    transform:translateX(-105%); transition:transform .28s ease; box-shadow:0 0 40px rgba(0,0,0,.18); border-right:1px solid var(--line)}
+  .toc.open{transform:none}
+  .mtoc-btn{display:flex; align-items:center; gap:8px; position:fixed; z-index:54; left:16px; bottom:16px;
+    background:var(--ink); color:#fff; border:none; border-radius:999px; padding:12px 18px; cursor:pointer;
+    font-family:"JetBrains Mono",monospace; font-size:13px; box-shadow:0 8px 24px rgba(0,0,0,.2)}
+  .scrim{position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:54; opacity:0; pointer-events:none; transition:opacity .25s}
+  .scrim.show{opacity:1; pointer-events:auto}
+  #totop{right:16px; bottom:74px}
+}
+
+/* font-size scale hook */
+body.fs-lg{font-size:18px}
+body.fs-sm{font-size:15px}
+
+/* print */
+@media print{
+  #progress,#totop,.mtoc-btn,.scrim,.toc-tools{display:none!important}
+  .toc{display:none}
+  .layout{display:block; max-width:none}
+  .hero{border:none}
+  .section{max-width:none; page-break-inside:auto; border-bottom:1px solid #ccc}
+  .md h2{page-break-after:avoid}
+  body{font-size:11pt}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<header class="hero">
+  <div class="eyebrow">SUIBE · 数据科学系 · 柴海涛</div>
+  <div class="eq" id="hero-eq"></div>
+  <h1>应用回归分析 · 期末复习讲义</h1>
+  <p class="sub">A study companion, organized around y = Xβ + ε</p>
+  <div class="meta">
+    <span><i style="background:var(--beta)"></i>11 章 + 1 补充</span>
+    <span><i style="background:var(--X)"></i>全部公式可渲染</span>
+    <span><i style="background:var(--y)"></i>期末占比 50%</span>
+  </div>
+  <nav class="legend">
+    <a href="#" data-jump="beta"><span class="dot" style="background:var(--beta)"></span><span class="k">β</span> 系数 · 估计与检验</a>
+    <a href="#" data-jump="eps"><span class="dot" style="background:var(--eps)"></span><span class="k">ε</span> 误差 · 假设与诊断</a>
+    <a href="#" data-jump="X"><span class="dot" style="background:var(--X)"></span><span class="k">X</span> 自变量 · 选择</a>
+    <a href="#" data-jump="y"><span class="dot" style="background:var(--y)"></span><span class="k">y</span> 因变量 · 预测</a>
+  </nav>
+</header>
+
+<div class="layout">
+  <aside class="toc" id="toc">
+    <h2>目录 · Contents</h2>
+    <ul>
+<li><a href="#ch01" data-target="ch01" class="toc-link theme-ink"><span class="toc-num">01</span><span class="toc-title">回归分析概述</span></a></li>
+<li><a href="#ch02" data-target="ch02" class="toc-link theme-beta"><span class="toc-num">02</span><span class="toc-title">一元线性回归</span></a></li>
+<li><a href="#sup" data-target="sup" class="toc-link theme-y"><span class="toc-num">补</span><span class="toc-title">补充 · 两种预测区间</span></a></li>
+<li><a href="#ch03" data-target="ch03" class="toc-link theme-beta"><span class="toc-num">03</span><span class="toc-title">多元线性回归</span></a></li>
+<li><a href="#ch04" data-target="ch04" class="toc-link theme-eps"><span class="toc-num">04</span><span class="toc-title">违背基本假设</span></a></li>
+<li><a href="#ch05" data-target="ch05" class="toc-link theme-X"><span class="toc-num">05</span><span class="toc-title">自变量选择与逐步回归</span></a></li>
+<li><a href="#ch06" data-target="ch06" class="toc-link theme-X"><span class="toc-num">06</span><span class="toc-title">多重共线性</span></a></li>
+<li><a href="#ch07" data-target="ch07" class="toc-link theme-beta"><span class="toc-num">07</span><span class="toc-title">岭回归</span></a></li>
+<li><a href="#ch08" data-target="ch08" class="toc-link theme-beta"><span class="toc-num">08</span><span class="toc-title">主成分回归与偏最小二乘</span></a></li>
+<li><a href="#ch09" data-target="ch09" class="toc-link theme-y"><span class="toc-num">09</span><span class="toc-title">非线性回归</span></a></li>
+<li><a href="#ch10" data-target="ch10" class="toc-link theme-y"><span class="toc-num">10</span><span class="toc-title">含定性变量的回归模型</span></a></li>
+<li><a href="#ch11" data-target="ch11" class="toc-link theme-all"><span class="toc-num">11</span><span class="toc-title">总结 · 考试重点</span></a></li>
+    </ul>
+    <div class="toc-tools">
+      <button data-fs="sm">A−</button>
+      <button data-fs="md">A</button>
+      <button data-fs="lg">A+</button>
+      <button onclick="window.print()">打印</button>
+    </div>
+  </aside>
+
+  <main class="content" id="content"><!-- sections injected --></main>
+</div>
+
+<button class="mtoc-btn" id="mtocBtn">☰ 目录</button>
+<div class="scrim" id="scrim"></div>
+<button id="totop" aria-label="回到顶部">↑</button>
+
+<!-- ===== raw markdown payload (verbatim, no omission) ===== -->
+<script type="text/markdown" data-id="ch01" data-label="01" data-theme="ink">
+# 第一章 回归分析概述
+
+> 本章偏概念，是整门课的"世界观地基"。几乎没有推导，但确立了后面所有内容的框架。
+
+---
+
+## 一、变量之间有几种关系？
+
+回归分析研究"变量与变量之间的关系"。柴老师把关系分两类：
+
+**函数关系**：一个变量能被另一个变量**完全、精确**地确定，无误差。属于数学的世界。
+- 汽车保费收入 $y = 1000x$
+- 存款到期本息 $y = x + 2.55\%\,x$
+
+**统计关系**：两个变量**密切相关，但不完全确定**。
+- 施肥量与粮食产量
+- 身高与体重
+- 父辈身高与子辈身高（父亲高，儿子*倾向于*也高，但不绝对）
+
+> **关键认知 ①**：回归分析专门研究的是**统计关系**，不是函数关系。
+
+---
+
+## 二、"回归"一词的来源
+
+英国统计学家**高尔顿（Galton）**研究父母平均身高 $x$ 与成年儿子身高 $y$，发现：
+
+$$y \approx 33.73 + 0.516x$$
+
+斜率 **0.516 < 1** 是关键：父辈身高每增加 1 英寸，儿子身高只增加约半英寸。
+- 高个父母生高个儿子，但没"那么高"；矮个父母生矮个儿子，但没"那么矮"。
+- 结果：**子代平均身高向人群均值靠拢** → "回归到平庸"（regression toward mediocrity）。
+
+> **回归分析 = 研究变量间统计关系的定量分析方法。**
+
+---
+
+## 三、回归模型在建模什么？（本章核心）
+
+### 1. 回归回的是"均值"
+
+给定父母身高 $x$，某个具体儿子的身高 $y$ **无法确定**（有高有矮），但所有身高为 $x$ 的父母，其孩子的**平均身高**可以确定，即 $33.73 + 0.516x$。
+
+所以回归方程刻画的是**给定 $x$ 时 $y$ 的条件期望（平均值）**：
+
+$$m(x) = E(y \mid x)$$
+
+称为 $y$ 对 $x$ 的**（均值）回归函数**。
+
+> **关键认知 ②**：回归回的是**条件均值**，是"平均意义上"的规律。
+
+### 2. 从特例到一般形式
+
+若 $E(y|x)$ 与 $x$ 是线性关系，即 $E(y|x) = \alpha + \beta x$，称为**线性回归**。
+- $x$：自变量（解释变量）；$y$：因变量（被解释变量）；$\alpha,\beta$：回归系数。
+- 用样本估计后：预测值 $\hat y = \hat\alpha + \hat\beta x$
+
+两个名词（爱考）：
+- **理论回归方程**：$E(y|x) = \alpha + \beta x$（真实参数，理想）
+- **经验回归方程**：$\hat y = \hat\alpha + \hat\beta x$（样本估计，实际可算）
+
+### 3. 完整一般模型 + 随机误差
+
+$$y = f(x_1, x_2, \dots, x_p) + \varepsilon$$
+
+$f(\cdot)$ 是确定性函数关系，$\varepsilon$ 是**随机误差项**（统计关系区别于函数关系的根源）。
+
+**误差来源**：
+- 与 $y$ 相关的变量未全部纳入
+- 理论模型设定误差
+- 数据采集的观测误差
+- 其它随机因素
+
+若 $E(\varepsilon|x)=0$，取条件期望得理论回归方程；$f$ 为线性时得**线性回归模型**：
+
+$$E(y \mid x) = \beta_0 + \beta_1 x_1 + \dots + \beta_p x_p$$
+
+### 4. 什么叫"线性"？（易考）
+
+> **"线性"指对回归系数 $\beta$ 线性，不是对自变量 $x$ 线性！**
+
+- $y = \beta_0 + \beta_1 x_1^2 + \beta_2 x_2 + \varepsilon$ —— **是**线性回归（对 $\beta$ 线性，$x_1^2$ 看成整体变量）
+- $y = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \beta_1 x_3^{\beta_2} + \varepsilon$ —— **不是**（系数进了指数/相乘）
+
+判断口诀：**看系数 $\beta$ 是否都"老实地"一次方、不相乘、不进指数**。
+
+---
+
+## 四、古典线性回归的基本假设（重中之重）
+
+样本形式：$y_i = \beta_0 + \beta_1 x_{i1} + \dots + \beta_p x_{ip} + \varepsilon_i$，$i=1,\dots,n$。
+
+**三组基本假设**：
+
+1. **自变量 $x_1,\dots,x_p$ 是非随机变量**；
+2. **$n > p$**，样本量大于自变量个数；
+3. **高斯-马尔科夫条件（G-M 条件）**：
+$$E(\varepsilon_i) = 0, \quad \text{cov}(\varepsilon_i, \varepsilon_j) = \begin{cases} \sigma^2, & i = j \\ 0, & i \neq j \end{cases}$$
+
+> 大白话：误差**均值为 0、等方差（同方差）、彼此不相关**。
+> 记牢"**等方差、不相关**"——第四章异方差破坏"等方差"，自相关破坏"不相关"。
+
+---
+
+## 五、要解决的四类问题 + 解题六步
+
+**四类问题**（对应后续各章）：
+1. **估计**未知量：系数 $\beta$、误差方差 $\sigma^2$
+2. 对方程和系数做各种**检验**
+3. **不满足基本假设**时的解决方法
+4. **预测和控制**
+
+**解题六步**：设置指标变量 → 收集整理数据 → 确定模型形式 → 估计参数 → 模型检验与修改 → 模型运用。
+
+---
+
+## 本章一句话总结
+
+回归分析研究变量间的**统计关系**，建模的是**条件均值** $E(y|x)$；古典线性回归靠三组**基本假设**（尤其"等方差、不相关"）撑起；全课围绕"估计系数 $\beta$、处理误差 $\varepsilon$、选择自变量 $X$、预测因变量 $y$"四件事展开。
+
+> **成绩组成**：考勤 10% + 自主学习 10% + 作业 15% + 应用 15% + 期末 50%（卷面 < 50 分总评不及格）。
+
+</script>
+<script type="text/markdown" data-id="ch02" data-label="02" data-theme="beta">
+# 第二章 一元线性回归
+
+> 整门课的**心脏**。最小二乘的全套思想都在这里成型。
+> 主线：**估计 ⇒ 检验 ⇒ 残差分析 ⇒ 应用**。
+
+---
+
+## 一、模型长什么样
+
+一元 = 一个 $y$、一个 $x$。例：火灾损失 $y$ 与到消防站距离 $x$，点落在直线**附近**但不在线上。
+
+**理论模型**：
+
+$$y = \beta_0 + \beta_1 x + \varepsilon, \qquad E(\varepsilon)=0,\ \text{var}(\varepsilon)=\sigma^2$$
+
+取期望得**回归方程** $E(y|x) = \beta_0 + \beta_1 x$。
+
+**样本形式**：$y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$，由此得
+
+$$E(y_i) = \beta_0 + \beta_1 x_i, \qquad \text{var}(y_i) = \sigma^2$$
+
+> 注意：诸 $y_i$ **期望不等**（$x_i$ 不同），但**方差相等**（都是 $\sigma^2$）；独立但不同分布。
+
+**系数含义**：$\hat\beta_0$ 是**截距**（$x=0$ 时 $y$ 均值），$\hat\beta_1$ 是**斜率**（$x$ 每增一单位，$y$ 平均增加量）。
+
+---
+
+## 二、最小二乘估计（OLS）
+
+### 1. 思想：离差平方和最小
+
+$$Q(\beta_0,\beta_1) = \sum_{i=1}^n (y_i - \beta_0 - \beta_1 x_i)^2$$
+
+**最小二乘法**：找 $\hat\beta_0,\hat\beta_1$ 使 $Q$ 最小（非负二次函数，最小值必存在）。
+
+### 2. 求解 → 正规方程组 → 公式（必背）
+
+对 $Q$ 求偏导令零，得**正规方程组**，解出：
+
+$$\boxed{\hat\beta_1 = \frac{L_{xy}}{L_{xx}}, \qquad \hat\beta_0 = \bar y - \hat\beta_1 \bar x}$$
+
+记号：
+$$L_{xx} = \sum_{i=1}^n (x_i - \bar x)^2, \qquad L_{xy} = \sum_{i=1}^n (x_i - \bar x)(y_i - \bar y)$$
+
+> 火灾例子：$\hat y = 11.06 + 4.59x$。**典型计算大题**，务必练熟手算 $\bar x,\bar y,L_{xx},L_{xy}$。
+
+### 3. OLS 与最大似然的关系（概念题）
+
+若假设 $\varepsilon_i \sim N(0,\sigma^2)$，写出对数似然，会发现"最大化对数似然" $\Leftrightarrow$ "最小化 $\sum(y_i-\beta_0-\beta_1x_i)^2$"。
+
+> **正态假设下，最大似然估计 = 最小二乘估计。**
+
+### 4. OLS 估计量的三大性质（重点）
+
+**(1) 线性性质**：$\hat\beta_1 = \sum \omega_i y_i$，其中 $\omega_i = (x_i-\bar x)/L_{xx}$。随机性来自样本。
+
+**(2) 无偏性**：$E(\hat\beta_1)=\beta_1$，$E(\hat\beta_0)=\beta_0$。无系统高/低估。
+> **易错点**：$\hat y$ 是 **$E(y)$ 的无偏估计**，不能说 $\hat y$ 是 $y$ 的无偏估计。
+
+**(3) 方差**：
+
+$$\text{var}(\hat\beta_1) = \frac{\sigma^2}{L_{xx}}, \qquad \text{var}(\hat\beta_0) = \left(\frac1n + \frac{\bar x^2}{L_{xx}}\right)\sigma^2$$
+
+> $\hat\beta_1$ 的波动既取决于误差方差 $\sigma^2$，也取决于 $x$ 的离散程度 $L_{xx}$（$x$ 铺越开越稳）。
+
+**(4) 分布 + BLUE**：若 $y_i$ 正态，$\hat\beta_1 \sim N(\beta_1, \sigma^2/L_{xx})$。
+
+> **在 G-M 条件下，最小二乘估计是最优线性无偏估计（BLUE, Best Linear Unbiased Estimator）**——所有线性无偏估计中方差最小。**必记**。
+
+---
+
+## 三、显著性检验
+
+### 1. t 检验（检验单个系数）
+
+$H_0: \beta_1 = 0$ vs $H_1: \beta_1 \neq 0$。
+
+$$t = \frac{\hat\beta_1}{\hat\sigma/\sqrt{L_{xx}}} \sim t(n-2)$$
+
+其中 $\hat\sigma^2 = \dfrac{1}{n-2}\sum e_i^2$ 是 $\sigma^2$ 的无偏估计，$\hat\sigma$ 称**回归标准差**。
+
+> $|t| \ge t_{\alpha/2}$ 拒绝原假设，$x$ 对 $y$ 影响显著。分母自由度 $n-2$。
+
+### 2. F 检验（检验整个方程）+ 平方和分解
+
+$$\boxed{SST = SSR + SSE}$$
+
+| 量 | 公式 | 含义 |
+|---|---|---|
+| SST | $\sum(y_i-\bar y)^2$ | 总离差平方和（$=L_{yy}$） |
+| SSR | $\sum(\hat y_i-\bar y)^2$ | 回归平方和（被 $x$ 解释） |
+| SSE | $\sum(y_i-\hat y_i)^2$ | 残差平方和（$x$ 之外因素） |
+
+> **SSR 越大、SSE 越小，模型越好。**
+
+$$F = \frac{SSR/1}{SSE/(n-2)} \sim F(1, n-2)$$
+
+**方差分析表（ANOVA）**：
+
+| 方差来源 | 自由度 | 平方和 | 均方 | F 值 |
+|---|---|---|---|---|
+| 回归 | 1 | SSR | SSR/1 | $\frac{SSR/1}{SSE/(n-2)}$ |
+| 残差 | $n-2$ | SSE | SSE/(n−2) | |
+| 总和 | $n-1$ | SST | | |
+
+### 3. 一元里三种检验相通（常考）
+
+$$F = t^2, \qquad t = \frac{\sqrt{n-2}\,r}{\sqrt{1-r^2}}$$
+
+### 4. 相关系数 r 与决定系数 R²
+
+**简单相关系数**：
+
+$$r = \frac{L_{xy}}{\sqrt{L_{xx} L_{yy}}} = \hat\beta_1 \sqrt{\frac{L_{xx}}{L_{yy}}}$$
+
+> $r$ 与 $\hat\beta_1$ 同号。
+
+**决定系数**：
+
+$$R^2 = \frac{SSR}{SST}$$
+
+> $R^2$ 越大拟合越好。一元里 $R^2 = r^2$。
+
+---
+
+## 四、残差分析
+
+### 1. 为什么要做：Anscombe 实验
+
+四组数据回归方程、$R^2$、$r$ 全相同（$\hat y = 3+0.5x$, $R^2=0.667$），全过检验，但只有一组真正适合直线拟合。
+
+> **检验通过 ≠ 模型合适，必须画残差图！**
+
+### 2. 残差及其性质
+
+残差 $e_i = y_i - \hat y_i$，是误差 $\varepsilon_i$ 的估计。
+
+- $E(e_i) = 0$
+- $\text{var}(e_i) = (1 - h_{ii})\sigma^2$ —— **残差方差不等！**
+- 杠杆值 $h_{ii} = \dfrac1n + \dfrac{(x_i-\bar x)^2}{L_{xx}}$（$x_i$ 离 $\bar x$ 越远 $h_{ii}$ 越大）
+- 约束：$\sum e_i = 0$，$\sum x_i e_i = 0$
+
+### 3. 学生化残差
+
+因残差方差不等，标准化后：
+
+$$SRE_i = \frac{e_i}{\hat\sigma \sqrt{1 - h_{ii}}}$$
+
+> **判据：$|SRE_i| > 3$ 判定为异常值。**
+
+---
+
+## 五、系数的区间估计
+
+$\beta_1$ 的 $1-\alpha$ 置信区间：
+
+$$\left(\hat\beta_1 - t_{\alpha/2}\frac{\hat\sigma}{\sqrt{L_{xx}}},\ \hat\beta_1 + t_{\alpha/2}\frac{\hat\sigma}{\sqrt{L_{xx}}}\right)$$
+
+> 同置信水平下，区间越短，估计越精确。
+
+---
+
+## 六、预测和控制
+
+- **预测**：由 $x$ 推 $y$；**控制**：由 $y$ 反推 $x$。
+
+### 两种区间预测（全课最爱考的坑）
+
+点预测都是 $\hat y_0 = \hat\beta_0 + \hat\beta_1 x_0$，但区间分两种：
+
+**预测 $E(y_0)$（均值）的置信区间**，方差 $h_{00}\sigma^2$：
+
+$$\left(\hat y_0 - t_{\alpha/2}\sqrt{h_{00}}\,\hat\sigma,\ \hat y_0 + t_{\alpha/2}\sqrt{h_{00}}\,\hat\sigma\right)$$
+
+**预测 $y_0$（单值）的预测区间**，方差 $(1+h_{00})\sigma^2$：
+
+$$\left(\hat y_0 - t_{\alpha/2}\sqrt{1+h_{00}}\,\hat\sigma,\ \hat y_0 + t_{\alpha/2}\sqrt{1+h_{00}}\,\hat\sigma\right)$$
+
+> **记法**：带 1 的 $\sqrt{1+h_{00}}$ 是**单值**；不带 1 的 $\sqrt{h_{00}}$ 是**均值**。单值区间永远更宽。
+> （详细推导见《补充：两种预测区间》）
+
+**规律**：$n$ 越大、$L_{xx}$ 越大、$x_0$ 越靠近 $\bar x$ → 区间越短。**边界点预测最差，不要外推。**
+
+### 控制
+
+想让 $y_0 \in (T_1, T_2)$，用预测区间倒推 $x_0$ 范围。
+
+---
+
+## 本章一句话总结
+
+围绕 $y=\beta_0+\beta_1x+\varepsilon$：先用**最小二乘**估系数（$\hat\beta_1=L_{xy}/L_{xx}$），具有**线性、无偏、BLUE** 三大性质；再用 **t/F/r/R²** 检验显著性（核心 $SST=SSR+SSE$）；用**残差分析（$|SRE|>3$）**诊断；最后**预测和控制**（务必分清均值 $\sqrt{h_{00}}$ 与单值 $\sqrt{1+h_{00}}$）。
+
+**必考清单**：$\hat\beta$ 公式、BLUE、$SST=SSR+SSE$、两种预测区间。
+
+</script>
+<script type="text/markdown" data-id="sup" data-label="补" data-theme="y">
+# 补充：两种预测区间（全课最爱考的坑）
+
+> 核心一句话：**"预测均值"和"预测单值"的区别，在于要不要把 $y_0$ 自己那一份随机误差也算进去。**
+
+---
+
+## 一、先分清在预测"哪个东西"
+
+给定新自变量 $x_0$，有**两个不同目标**：
+
+**目标 A：预测 $E(y_0)$** —— "在 $x_0$ 处，**所有**个体的平均 $y$"。
+是回归线上的一个确定理论值，无随机性。
+（例：到消防站 3km 的*所有*房子，平均损失多少）
+
+**目标 B：预测 $y_0$** —— "在 $x_0$ 处，**某一个**具体个体的 $y$"。
+是带随机抖动的具体观测值。
+（例：到消防站 3km 的*那一栋*房子，这次损失多少）
+
+> 两个目标**点预测值完全一样**：$\hat y_0 = \hat\beta_0 + \hat\beta_1 x_0$；但**区间宽度不同**。
+
+---
+
+## 二、为什么单值区间一定更宽？
+
+### 目标 A（预测均值）的不确定性
+
+误差 $\hat y_0 - E(y_0)$ 只来自**一个源头**：回归线本身用样本估出，$\hat\beta$ 有波动 → 线的位置在抖。
+
+$$\text{var}(\hat y_0 - E(y_0)) = h_{00}\,\sigma^2$$
+
+其中 $h_{00} = \dfrac1n + \dfrac{(x_0 - \bar x)^2}{L_{xx}}$（$x_0$ 点的杠杆值）。
+
+### 目标 B（预测单值）的不确定性
+
+真实 $y_0 = \beta_0 + \beta_1 x_0 + \varepsilon_0$，自带误差 $\varepsilon_0$。误差 $y_0 - \hat y_0$ 有**两个独立源头**：
+
+1. 回归线位置波动：$\text{var}(\hat y_0) = h_{00}\sigma^2$
+2. $y_0$ 自己抖动：$\text{var}(\varepsilon_0) = \sigma^2$
+
+两者独立，方差相加：
+
+$$\text{var}(y_0 - \hat y_0) = \underbrace{\sigma^2}_{y_0\text{自己抖}} + \underbrace{h_{00}\sigma^2}_{\text{线在抖}} = (1 + h_{00})\sigma^2$$
+
+> **那个"1"就是 $y_0$ 自身随机误差 $\varepsilon_0$ 贡献的。**
+
+---
+
+## 三、两个区间公式对照
+
+| | 预测均值 $E(y_0)$ | 预测单值 $y_0$ |
+|---|---|---|
+| 叫法 | 置信区间 (confidence interval) | 预测区间 (prediction interval) |
+| 方差 | $h_{00}\sigma^2$ | $(1+h_{00})\sigma^2$ |
+| 区间 | $\hat y_0 \pm t_{\alpha/2}\sqrt{h_{00}}\,\hat\sigma$ | $\hat y_0 \pm t_{\alpha/2}\sqrt{1+h_{00}}\,\hat\sigma$ |
+
+**记忆口诀**：
+- 带 1 的 $\sqrt{1+h_{00}}$ → 预测**单值**（个体会抖，多一份 $\sigma^2$）
+- 不带 1 的 $\sqrt{h_{00}}$ → 预测**均值**（只有线在抖）
+- 单值区间**永远比**均值区间宽
+
+---
+
+## 四、射箭类比
+
+- **预测均值** = "射 100 箭，**平均**落点在哪" → 只取决于瞄得准不准。
+- **预测单值** = "**下一箭**落在哪" → 还要加"这一箭手会抖"的随机性。
+
+那个"手抖"就是 $\varepsilon_0$，就是公式里多出来的 **1**。
+
+---
+
+## 五、共有规律
+
+区间宽度由 $\sqrt{h_{00}}$ 主导：
+
+- $n$ 越大 → $h_{00}$ 越小 → 区间越窄
+- $L_{xx}$ 越大（$x$ 铺越开）→ 区间越窄
+- $x_0$ 越靠近 $\bar x$ → 区间越窄
+
+> **推论**：$x_0$ 离 $\bar x$ 越远（边界点/外推）→ 区间急剧变宽 → 预测最差。**不要轻易外推。**
+
+---
+
+## 六、考试避坑
+
+1. 看清问"平均"还是"某一个/一次"：出现"平均""期望"→ $\sqrt{h_{00}}$；"这一次""某一栋""新观测"→ $\sqrt{1+h_{00}}$。
+2. 算 $h_{00}$ 别忘 $1/n$。
+3. 自由度 $n-2$，查 $t_{\alpha/2}(n-2)$。
+4. 比较两区间时答："**单值区间更宽，因为多了 $y_0$ 自身随机误差 $\sigma^2$**"——常是采分点。
+
+</script>
+<script type="text/markdown" data-id="ch03" data-label="03" data-theme="beta">
+# 第三章 多元线性回归
+
+> 精髓：**把第二章的一切搬进矩阵世界**。一个公式 $\hat\beta=(X'X)^{-1}X'y$ 统一所有。
+
+---
+
+## 一、模型：从一条线到一个超平面
+
+一个 $y$、**多个** $x$：
+
+$$y = \beta_0 + \beta_1 x_1 + \dots + \beta_p x_p + \varepsilon$$
+
+几何：$p=2$ 是平面，$p>2$ 是超平面。
+
+### 偏回归系数（概念升级）
+
+> $\beta_j$ 含义：**在其它自变量保持不变的情况下**，$x_j$ 每增一单位，$y$ 平均增加的幅度。称**偏回归系数**。
+> "其它自变量保持不变"是采分点，不能漏。
+
+### 矩阵形式（全章骨架）
+
+$$y = X\beta + \varepsilon$$
+
+> $X$ 是 $n \times (p+1)$ 阶矩阵，称**设计矩阵**（第一列全是 1 对应截距，故 $p+1$ 列）。
+
+**基本假设**：
+1. $X$ **列满秩**：$\text{rank}(X) = p+1 \le n$
+2. G-M 条件：$E(\varepsilon)=0,\ \text{var}(\varepsilon)=\sigma^2 I_n$
+3. 正态假设：$\varepsilon \sim N(0, \sigma^2 I_n)$，于是 $y \sim N(X\beta, \sigma^2 I_n)$
+
+> 正态分布下，"不相关" $\Leftrightarrow$ "独立"。
+
+---
+
+## 二、最小二乘估计（一个公式统治全章）
+
+### 核心公式（必背）
+
+$Q = (y - X\beta)'(y - X\beta)$，求导令零得**矩阵正规方程**：
+
+$$X'X\hat\beta = X'y \implies \boxed{\hat\beta = (X'X)^{-1}X'y}$$
+
+可逆条件：$|X'X| \neq 0 \Leftrightarrow \text{rank}(X)=p+1 \Rightarrow n \ge p+1$。
+
+> 第六章"多重共线性"讲的就是 $|X'X| \approx 0$ 时此公式"爆炸"。
+
+### 帽子矩阵 H（多元特有，重点）
+
+$\hat y = X\hat\beta = X(X'X)^{-1}X'y$，记
+
+$$\boxed{H = X(X'X)^{-1}X'} \quad (\hat y = Hy)$$
+
+**两条必背性质**：
+- **对称**：$H' = H$
+- **幂等**：$H^2 = H$
+
+其它常考：$0 \le h_{ii} \le 1$；$\sum_{i=1}^n h_{ii} = p+1$（迹）。$h_{ii}$ 即杠杆值。
+
+### 残差与 σ² 估计
+
+$e = y - \hat y = (I-H)y$，$D(e) = \sigma^2(I-H)$，故 $\text{var}(e_i) = (1-h_{ii})\sigma^2$。
+
+$$\hat\sigma^2 = \frac{e'e}{n-p-1} = \frac{1}{n-p-1}\sum_{i=1}^n e_i^2$$
+
+> 口诀：**分母 = 样本量 − 估计的参数个数** = $n-(p+1) = n-p-1$。
+
+---
+
+## 三、估计量的性质（与一元一一对应）
+
+| 性质 | 一元 | 多元 |
+|---|---|---|
+| 线性 | $\hat\beta_1=\sum\omega_i y_i$ | $\hat\beta=(X'X)^{-1}X'y$ |
+| 无偏 | $E(\hat\beta_1)=\beta_1$ | $E(\hat\beta)=\beta$ |
+| 方差 | $\text{var}(\hat\beta_1)=\sigma^2/L_{xx}$ | $D(\hat\beta)=\sigma^2(X'X)^{-1}$ |
+| 最优 | BLUE | 高斯-马尔柯夫定理：BLUE |
+
+新增爱考结论：
+1. $D(\hat\beta) = \sigma^2(X'X)^{-1}$，记对角元 $c_{jj}$，则 $\text{var}(\hat\beta_j) = c_{jj}\sigma^2$。
+2. **高斯-马尔柯夫定理**：$\beta$ 任一线性函数 $c'\beta$ 的 BLUE 是 $c'\hat\beta$。
+3. $\text{cov}(\hat\beta, e) = 0$（正态下独立）；残差 $e$ 与 $\hat y$ 不相关、与 $y$ 相关。
+4. 正态性：$\hat\beta \sim N(\beta, \sigma^2(X'X)^{-1})$，$\dfrac{e'e}{\sigma^2} \sim \chi^2(n-p-1)$。
+
+---
+
+## 四、显著性检验（多了"偏 F 检验"）
+
+> 一元里 t、F、r 三者等价；多元里它们**分工**。
+
+### 1. t 检验（单个系数）
+
+$H_0: \beta_j = 0$。
+
+$$t_j = \frac{\hat\beta_j}{\sqrt{c_{jj}}\,\hat\sigma} \sim t(n-p-1)$$
+
+### 2. F 检验（整个方程）
+
+$H_0: \beta_1 = \beta_2 = \dots = \beta_p = 0$（所有斜率同时为 0，不含 $\beta_0$）。
+
+$$F = \frac{SSR/p}{SSE/(n-p-1)} \sim F(p, n-p-1)$$
+
+> 与一元区别在自由度：回归 $1\to p$，残差 $n-2 \to n-p-1$。
+
+**方差分析表**：
+
+| 来源 | 自由度 | 平方和 | 均方 | F 值 |
+|---|---|---|---|---|
+| 回归 | $p$ | SSR | SSR/p | $\frac{SSR/p}{SSE/(n-p-1)}$ |
+| 残差 | $n-p-1$ | SSE | SSE/(n−p−1) | |
+| 总和 | $n-1$ | SST | | |
+
+### 3. 偏 F 检验（多元新增）
+
+思路：看 $x_j$ 单独有没有用，**比较"有它/没它"两个模型**。
+
+- 全模型残差 $SSE$；剔掉 $x_j$ 后残差 $SSE_{(j)}$。
+- **偏回归平方和**：$\Delta SSR_{(j)} = SSR - SSR_{(j)} = SSE_{(j)} - SSE$。
+
+$$F_j = \frac{\Delta SSR_{(j)}/1}{SSE/(n-p-1)} \sim F(1, n-p-1)$$
+
+> **关键结论**：偏 F 检验与 t 检验等价，$\boxed{F_j = t_j^2}$。是第五章逐步回归的理论基础。
+
+### 4. 置信区间 + 拟合优度
+
+- $\beta_j$ 的 $1-\alpha$ 置信区间：$\left(\hat\beta_j \pm t_{\alpha/2}\sqrt{c_{jj}}\,\hat\sigma\right)$
+- **决定系数**：$R^2 = \dfrac{SSR}{SST} = 1 - \dfrac{SSE}{SST}$
+- **复相关系数**：$R = \sqrt{R^2} = \sqrt{SSR/SST}$（衡量 $x_1\dots x_p$ 整体与 $y$ 的线性关系）
+
+> 一元叫"简单相关系数 $r$"，多元叫"**复**相关系数 $R$"。
+
+---
+
+## 五、中心化和标准化
+
+### 中心化
+
+各变量减均值（$x'_{ij}=x_{ij}-\bar x_j$，$y'_i = y_i - \bar y$），方程变为**无常数项**：
+
+$$\hat y'_i = \hat\beta_1 x'_{i1} + \dots + \hat\beta_p x'_{ip}$$
+
+> **常数项变 0，回归系数 $\hat\beta_j$ 不变**（平移只改截距、不改斜率）。
+> 回归方程**必过样本中心** $(\bar x_1,\dots,\bar x_p;\bar y)$。
+> 算完再补：$\hat\beta_0 = \bar y - \hat\beta_1\bar x_1 - \dots - \hat\beta_p\bar x_p$。
+
+### 标准化 + 标准化回归系数（重点）
+
+**为什么**：$\hat y = 200 + 2000x_1 + 2x_2$，系数大小受量纲影响，不能直接比较谁重要。
+
+标准化（减均值除标准差）后的系数叫**标准化回归系数**：
+
+$$\boxed{\hat\beta_j^* = \sqrt{\frac{L_{jj}}{L_{yy}}}\,\hat\beta_j}$$
+
+> 无量纲，**绝对值越大说明该自变量对 $y$ 越重要**——判断变量重要性的正确依据。
+
+---
+
+## 本章一句话总结
+
+多元把一元矩阵化，核心 $\hat\beta=(X'X)^{-1}X'y$（正规方程 $X'X\hat\beta=X'y$，可逆条件 $|X'X|\neq0$）；引入**帽子矩阵 $H$（对称幂等）**；性质仍是**线性、无偏 $E(\hat\beta)=\beta$、$D(\hat\beta)=\sigma^2(X'X)^{-1}$、BLUE**；检验分工成 **t（单系数）、F（整方程）、偏 F（$F_j=t_j^2$）**；用**标准化系数 $\hat\beta_j^*=\sqrt{L_{jj}/L_{yy}}\hat\beta_j$** 比较重要性。注意自由度 $n-p-1$。
+
+**必背**：$\hat\beta=(X'X)^{-1}X'y$、$H$ 对称幂等、$D(\hat\beta)=\sigma^2(X'X)^{-1}$、$F_j=t_j^2$、标准化系数、$n-p-1$。
+
+</script>
+<script type="text/markdown" data-id="ch04" data-label="04" data-theme="eps">
+# 第四章 违背基本假设的情况
+
+> 前三章在"假设成立"的理想世界；本章处理"假设被打破"怎么办。
+> 对应 G-M 条件"**等方差、不相关**"被破坏的两种病。
+
+---
+
+## 本章地图
+
+G-M 条件要求误差"等方差、不相关"，破坏它有两病：
+- **异方差**：$\text{var}(\varepsilon_i) \neq \text{var}(\varepsilon_j)$
+- **自相关**：$\text{cov}(\varepsilon_i, \varepsilon_j) \neq 0,\ i \neq j$
+
+外加两工具：**Box-Cox 变换**、**特殊点诊断**。
+
+---
+
+## 一、异方差性
+
+### 1. 现象与成因
+
+某些解释变量在不同观测上对 $y$ 影响波动不同。例：**消费与收入**——低收入家庭消费固定（方差小），高收入家庭消费随意（方差大）。
+
+### 2. 危害：t 检验失效（重点）
+
+有异方差仍用 OLS，$\text{var}(\hat\beta_j)=c_{jj}\sigma^2$ 不准 → $t=\hat\beta_j/(\sqrt{c_{jj}}\hat\sigma)$ 偏：
+- 真实方差比 $\sigma^2$ **小** → $t$ 偏小 → 把**显著误判为不显著**
+- 真实方差比 $\sigma^2$ **大** → $t$ 偏大 → 把**不显著误判为显著**
+
+> **异方差让显著性检验不可信。**
+
+### 3. 检验方法
+
+**(a) 残差图**：纵轴残差 $e_i$，横轴拟合值 $\hat y_i$。无异方差时等宽带状随机分布；有异方差呈规律，**典型是喇叭形**。
+
+**(b) 等级相关系数法（Spearman 检验）**（要会算）：
+1. 做 OLS 求残差 $e_i$；
+2. $x_i$ 与 $|e_i|$ 各自排序，记序号差 $d_i$，算
+$$r_s = 1 - \frac{6}{n(n^2-1)}\sum_{i=1}^n d_i^2$$
+3. $n>8$ 时构造
+$$t = \frac{\sqrt{n-2}\,r_s}{\sqrt{1-r_s^2}}$$
+若 $|t| > t_{\alpha/2}(n-2)$，**异方差存在**。
+
+### 4. 消除：加权最小二乘（WLS，重点）
+
+> **核心思想**：方差大的项给小权重，方差小的项给大权重（方差小=更可靠）。
+
+加权离差平方和 $Q_w = \sum w_i(y_i - \beta_0 - \beta_1 x_i)^2$，常用 $w_i = 1/\sigma_i^2$。
+
+矩阵形式（必背），$W = \text{diag}(w_1,\dots,w_n)$：
+
+$$\boxed{\hat\beta_w = (X'WX)^{-1}X'Wy}$$
+
+> 对比 $\hat\beta=(X'X)^{-1}X'y$，**就是中间夹了权重矩阵 $W$**。
+
+---
+
+## 二、自相关性
+
+### 1. 定义
+
+$\text{cov}(\varepsilon_i, \varepsilon_j) \neq 0$。
+> **注意**：不是两变量相关，而是**同一变量前后期之间相关**（常见于时间序列）。
+
+### 2. 检验：DW 检验（绝对重点）
+
+**(a) 图示法**：画 $(e_t, e_{t-1})$ 散点，或按时间画 $e_t$。
+
+**(b) DW 检验**：检验一阶自相关 $\varepsilon_t = \rho\varepsilon_{t-1} + u_t$，$H_0: \rho = 0$。
+
+$$DW = \frac{\sum_{t=2}^n (e_t - e_{t-1})^2}{\sum_{t=2}^n e_t^2}$$
+
+**必记近似**：
+
+$$\boxed{DW \approx 2(1 - \hat\rho)}$$
+
+对应关系：
+
+| $\hat\rho$ | DW | 自相关情况 |
+|---|---|---|
+| 1 | 0 | 完全正自相关 |
+| $(0,1)$ | $(0,2)$ | 正自相关 |
+| 0 | 2 | **无自相关** |
+| $(-1,0)$ | $(2,4)$ | 负自相关 |
+| $-1$ | 4 | 完全负自相关 |
+
+**查表判断**（查 $d_L, d_U$）：
+
+| 范围 | 结论 |
+|---|---|
+| $0 \le DW \le d_L$ | 正自相关 |
+| $d_L < DW \le d_U$ | **不能判断** |
+| $d_U < DW \le 4-d_U$ | 无自相关 |
+| $4-d_U \le DW < 4-d_L$ | **不能判断** |
+| $4-d_L \le DW \le 4$ | 负自相关 |
+
+> **DW 越接近 2 越好；接近 0 是正相关，接近 4 是负相关。**
+
+### 3. 消除：迭代法 & 差分法
+
+**迭代法**：误差 $\varepsilon_t = \rho\varepsilon_{t-1}+u_t$。上期方程乘 $\rho$ 再相减，令 $y_t'=y_t-\rho y_{t-1}$、$x_t'=x_t-\rho x_{t-1}$：
+
+$$y_t' = \beta_0' + \beta_1' x_t' + u_t \quad (u_t \text{ 满足基本假设})$$
+
+先用残差估 $\hat\rho$，变换后 OLS，再换算回原系数。
+
+**差分法**：$\rho$ 接近 1 时令 $\rho=1$，得一阶差分：
+
+$$\Delta y_t = \beta_1 \Delta x_t + u_t$$
+
+---
+
+## 三、Box-Cox 变换
+
+**针对因变量 $y$** 的变换：
+
+$$y^{(\lambda)} = \begin{cases} \dfrac{y^\lambda - 1}{\lambda}, & \lambda \neq 0 \\[2mm] \ln(y), & \lambda = 0 \end{cases}$$
+
+要求 $y > 0$（否则先平移）。
+
+**目的**：选合适 $\lambda$，使 $y^{(\lambda)}$ 尽量满足"正态+等方差+线性"全套假设，即 $y^{(\lambda)} \sim N(X\beta, \sigma^2 I)$。
+
+**选 $\lambda$**：用**最大似然法**，等价于对一系列 $\lambda$ 算 SSE，**选使 SSE 最小的 $\lambda$**。
+
+> 概念为主：记"**变 $y$、靠最大似然选 $\lambda$、目的是修复假设**"。
+
+---
+
+## 四、特殊点（三类异常点，必考）
+
+> 定义不同、判据不同，**千万别混**。
+
+### 1. 离群点（outlier）
+- **定义**：残差大、离回归线远（$y$ 方向异常）。
+- **判据**：$|SRE_i| > 3$。
+- **进阶**：离群点会把回归线拉向自己、缩小自己残差 → 用**学生化删除残差** $SRE_{(i)}$（删第 $i$ 点后再预测它），$|SRE_{(i)}| > 3$ 更可靠。
+
+### 2. 高杠杆点（high leverage）
+- **定义**：从**自变量取值**看，远离样本中心（$x$ 方向异常）。
+- **判据**：杠杆值 $h_{ii}$。因 $\sum h_{ii}=p+1$，均值 $\bar h = (p+1)/n$，故
+$$h_{ii} > 2\bar h \ \text{或}\ 3\bar h \quad(\text{即 2~3 倍平均值}) \Rightarrow \text{高杠杆点}$$
+
+### 3. 强影响点（influential point）
+- **定义**：对模型影响大——**有它没它，回归方程差别很大**。
+- **判据**：**Cook 距离**
+$$D_i = \frac{e_i^2}{(p+1)\hat\sigma^2}\cdot\frac{h_{ii}}{(1-h_{ii})^2}$$
+$D_i < 0.5$ 不是强影响点；$D_i > 1$ 是强影响点。
+
+> **三者关系**：高杠杆 + 离群往往才成强影响点。
+
+### 补充：最小一乘估计
+异常数据真实时，用更稳健的**最小一乘估计（最小绝对离差）**：$\hat\beta=\arg\min\sum|y_i-\beta_0-\dots|$，对应**中位数回归**。
+> 对照：**平方损失 → 均值回归（OLS）；绝对值损失 → 中位数回归（稳健）**。
+
+---
+
+## 本章一句话总结
+
+G-M 条件破坏两病：
+- **异方差**：Spearman 检验诊断，**加权最小二乘 $\hat\beta_w=(X'WX)^{-1}X'Wy$** 修复；
+- **自相关**：**$DW\approx2(1-\hat\rho)$ 检验**诊断，迭代法/差分法修复；
+- **Box-Cox** 变 $y$、最大似然选 $\lambda$；
+- **三类特殊点**：$|SRE|>3$（离群）/ $h_{ii}>2(p+1)/n$（高杠杆）/ Cook 距离 $>1$（强影响）。
+
+</script>
+<script type="text/markdown" data-id="ch05" data-label="05" data-theme="X">
+# 第五章 自变量选择与逐步回归
+
+> 核心问题：一堆候选自变量，**到底选哪些进模型？** 选多/选少各有什么坏处？怎么科学挑选？
+
+---
+
+## 一、全模型 vs 选模型
+
+### 1. 两难困境
+
+| 情况 | 坏处 |
+|---|---|
+| 变量太少 | 遗漏重要变量 → 效果差、有偏 |
+| 变量太多 | 计算量大、**回归方程稳定性差**（引出第六章多重共线性）|
+
+> 选变量是**权衡（trade-off）**，不是越多越好。
+
+### 2. 两个概念
+
+真正有影响的因素共 $m$ 个：
+
+$$\text{全模型：}\ y = \beta_0 + \beta_1 x_1 + \dots + \beta_m x_m + \varepsilon$$
+$$\text{选模型：}\ y = \beta_{0p} + \beta_{1p} x_1 + \dots + \beta_{pp} x_p + \varepsilon_p \quad (p \le m)$$
+
+- 该用全模型却用选模型 = **丢了重要变量**
+- 该用选模型却用全模型 = **选进多余变量**
+
+### 3. 误用选模型的影响（理论核心，爱考）
+
+假设**全模型才正确**，却少选变量用了选模型 —— 一组"偏差 vs 方差"的权衡：
+
+**坏处（有偏）**：
+- 系数有偏：$E(\hat\beta_{jp}) \neq \beta_j$（前提：漏掉的变量与选入变量相关）
+- 预测有偏：$E(\hat y_{0p}) \neq E(y_0)$
+
+**好处（方差小）**：
+- 系数方差更小：$D(\hat\beta_{jp}) \le D(\hat\beta_{jm})$
+- 预测残差方差更小：$D(e_{0p}) \le D(e_{0m})$
+- 一定条件下，选模型**预测均方误差**（方差+偏差²）比全模型方差还小
+
+> **一句话**：少选变量带来**偏差**，但**降低方差**。若某些变量贡献很小，砍掉省下的方差 > 引入的偏差，**选模型整体反而更优**。这就是要做变量选择的根本原因。
+
+---
+
+## 二、所有子集回归（穷举 + 准则）
+
+### 1. 一共多少个模型？
+
+每个变量"选/不选"两种状态：
+
+$$C_m^0 + C_m^1 + \dots + C_m^m = 2^m$$
+
+> 共 **$2^m$ 个选模型**。问题：用什么标准挑最优？
+
+### 2. 准则一：修正决定系数 $R_a^2$（偏"拟合"）
+
+普通 $R^2 = SSR/SST$ 的毛病：**变量越多 $R^2$ 一定越大**（哪怕加垃圾变量）→ **不能用 $R^2$ 选变量**。
+
+用自由度惩罚：
+
+$$R_a^2 = 1 - \frac{SSE/(n-p-1)}{SST/(n-1)}$$
+
+特点：
+- $R_a^2 \le R^2$
+- 加入变量贡献小时，$R_a^2$ **可能减小**（这正是要的惩罚）
+- **准则：$R_a^2$ 最大的模型最好**
+
+等价关系：$R_a^2$ 最大 $\Leftrightarrow$ $\hat\sigma^2$ 最小。而 $\hat\sigma^2 = SSE/(n-p-1)$ 随变量数**先减后增**（重要变量进完后再加变量，SSE 降不动、分母还减 → σ̂² 回升）。
+
+### 3. 准则二：AIC / BIC 信息准则（偏"估计"，重点）
+
+**AIC（赤池信息准则）** 通用定义（$k$ = 参数个数）：
+
+$$AIC = -2\ln L(\hat\theta_L, y) + 2k$$
+
+> 结构理解：前项"拟合越好越小" + 后项"参数越多越大" = **拟合优度 vs 模型复杂度**的拉锯。
+
+对正态回归模型化简后的考试形式：
+
+$$\boxed{AIC = n\ln(SSE) + 2p}$$
+
+**BIC（贝叶斯信息准则）**：把惩罚 $2$ 换成 $\ln n$：
+
+$$\boxed{BIC = n\ln(SSE) + \ln(n)\,p}$$
+
+**对比（爱考辨析）**：
+- 都是**越小越好**
+- 通常 $\ln n > 2$（$n>7$），**BIC 惩罚更重 → 倾向选更简洁（变量更少）的模型**
+
+> 准则分工：**$R_a^2$ 偏拟合，AIC/BIC 偏估计**，都在"拟合好"和"别太复杂"间找平衡。
+
+---
+
+## 三、逐步回归（变量多时的搜索法）
+
+$m$ 大时 $2^m$ 太多（$m=20$ 即百万个），用逐步搜索替代穷举。
+
+### 1. 前进法（forward）——只进不出
+
+1. $m$ 个变量**各做一元回归**，选 AIC 最小者引入（设 $x_1$）；
+2. $x_1$ 配其余每个变量做二元回归，选 AIC 最小者；若比上步更小则引入；
+3. 直到**再加新变量 AIC 不再变小**。
+
+### 2. 后退法（backward）——只出不进
+
+从**全模型**出发，每次剔除最没用的变量，直到剔任何变量都不能让 AIC 更小。
+
+### 3. 两者缺陷
+
+**前进法**：
+- 变量早期重要、后被新变量取代变得不重要，却**没机会剔除**
+- 几个变量**联合才重要、单独都不显著**时引不进来
+
+**后退法**：
+- 计算量大
+- 变量**一旦剔除不能再回来**
+
+### 4. 逐步回归（stepwise）——有进有出（最常用）
+
+1. 从初始模型出发，算当前 AIC；
+2. 计算"剔除每个已有变量"和"加入每个剩余变量"后各自的 AIC，取最小；
+3. 若最小 AIC < 当前 AIC，执行对应的剔除/加入；
+4. 重复，**直到既不加也不减**。
+
+> 进来的变量后面可能被踢，踢出的也可能再回来 → 弥补前进/后退法缺陷，**实践最常用**。
+
+---
+
+## 本章一句话总结
+
+变量选择是**偏差与方差的权衡**（少选→有偏但方差小，可能整体更优）；从 **$2^m$ 个子集**挑最优，用：
+- **$R_a^2$**（越大越好，偏拟合）
+- **$AIC = n\ln(SSE)+2p$**、**$BIC = n\ln(SSE)+\ln(n)p$**（越小越好，偏估计，BIC 更简洁）
+
+变量多时用**逐步搜索**：前进法（只进不出）、后退法（只出不进）、**逐步回归（有进有出，最常用）**。
+
+</script>
+<script type="text/markdown" data-id="ch06" data-label="06" data-theme="X">
+# 第六章 多重共线性
+
+> 承上（第五章"变量太多→方程不稳定"）启下（第七章岭回归）。
+> 核心：**自变量彼此高度相关时，$(X'X)^{-1}$ 会出大问题。**
+
+---
+
+## 一、什么是多重共线性
+
+### 1. 定义
+
+多元回归要求设计矩阵 $X$ **列满秩**（列向量线性无关），多重共线性破坏它：
+
+**完全多重共线性**：存在不全为零的 $c_1,\dots,c_p$ 使
+
+$$c_1 x_{i1} + c_2 x_{i2} + \dots + c_p x_{ip} = 0$$
+
+**（近似）多重共线性**：上式 $=0$ 换成 $\approx 0$（高度相关但不完全相等，现实常见）。
+
+> **必记**：多重共线性 $\Leftrightarrow$ $|X'X| \approx 0$。
+> $|X'X|\to 0$ → $(X'X)^{-1}$ 爆炸 → $\hat\beta=(X'X)^{-1}X'y$ 崩坏。
+
+### 2. 产生原因
+
+- 解释变量完全不相关几乎不可能
+- **时间序列**：变量随时间有相同趋势 → 相关
+- **横截面**：多变量都与某重要变量相关 → 间接相关
+
+---
+
+## 二、对回归的影响（重点）
+
+### 1. 二元回归看机理
+
+$y$ 对 $x_1,x_2$ 回归（已中心化），$r_{12}=L_{12}/\sqrt{L_{11}L_{22}}$。代入 $\text{var}(\hat\beta)=\sigma^2(X'X)^{-1}$：
+
+$$\text{var}(\hat\beta_1) = \frac{\sigma^2}{(1-r_{12}^2)L_{11}}, \qquad \text{var}(\hat\beta_2) = \frac{\sigma^2}{(1-r_{12}^2)L_{22}}$$
+
+> 看分母 $(1-r_{12}^2)$：$x_1,x_2$ 越相关 → $r_{12}^2\to1$ → $(1-r_{12}^2)\to0$ → **方差爆炸**。
+> 病灶：**相关性越强，系数方差越大。**
+
+### 2. 四个典型症状（爱考，"看症状诊断"）
+
+1. **估计值稳定性差**（数据微变，系数大幅波动）
+2. **精度降低**（置信区间很宽）
+3. **方程整体显著（F 过）但单个系数 t 检验不过** —— 最经典矛盾信号
+4. **系数符号反常**（与理论/常识相反）
+
+> 旅游例子：4 变量两两相关 0.82~0.96，系数出现 $-6.656X_2$、$-230.984X_4$ 等反常符号。
+
+### 3. 重要提醒：预测可能不受影响
+
+> 只要自变量相关关系在预测期保持不变，**即使有共线性，预测仍可能很好**。
+> 共线性主要伤害**系数解释**，不一定伤害**整体预测**。
+
+---
+
+## 三、诊断方法（考试重头戏）
+
+先判断"有没有"，再判断"严重不严重"。
+
+### 1. 直观判断（判断有无）
+
+自变量间相关系数大；与 $y$ 强相关的变量却通不过 t 检验；系数符号反常；系数标准差大；增删一个变量导致其它系数剧变。
+
+### 2. 方差扩大因子 VIF（判断严重程度，核心）
+
+中心标准化后 $C=(n-1)(X^{*\prime}X^*)^{-1}$，对角元 $c_{jj}$ 即 $x_j$ 的 **VIF**。核心公式：
+
+$$\boxed{VIF_j = c_{jj} = \frac{1}{1-R_j^2}}$$
+
+$R_j^2$：**把 $x_j$ 当因变量、对其余 $p-1$ 个自变量回归**的决定系数。
+
+- $x_j$ 越被其它变量解释 → $R_j^2\to1$ → $VIF_j$ 越大
+- $VIF_j \ge 1$ 恒成立
+- **判据：$VIF_j \ge 10$ 为严重共线性**（此时 $R_j^2 \ge 0.9$）
+
+> 旅游例子：$X_1$ VIF=14.5、$X_4$ VIF=26.2 → 确诊。
+
+**常考陷阱**：**简单相关系数不大 ≠ 没有共线性！**
+例：$x_1=x_2+x_3$（完全共线），但 $r_{12}=r_{13}=0.5$ 看着不大。多变量"联合共线"两两相关也可能低，**必须靠 VIF**。
+
+### 3. 特征根分析 + 条件数（判断严重程度）
+
+**特征根分析**：共线性 $\Leftrightarrow$ $X'X$ 至少一个特征根 $\approx 0$（因 $|X'X|$ = 特征根之积）。**几个特征根≈0 就有几个共线性关系**；最小特征根的特征向量能指出**哪几个变量共线**。
+
+**条件数 $\kappa$**：
+
+$$\boxed{\kappa = \frac{\lambda_{\max}}{\lambda_{\min}}}$$
+
+判据：
+
+| 条件数 | 共线性 |
+|---|---|
+| $0 < \kappa < 100$ | 没有 |
+| $100 \le \kappa < 1000$ | 较强 |
+| $\kappa \ge 1000$ | 严重 |
+
+> **VIF vs 条件数（爱考辨析）**：
+> - VIF **与每个自变量一一对应**（能指出"哪个变量"）
+> - 条件数**不与单个变量对应**（只给整体程度，需靠最小特征根的特征向量定位"哪几个变量"）
+
+---
+
+## 四、消除多重共线性的方法
+
+### 1. 剔除不重要的自变量
+配合 VIF：**剔除 VIF 最大者，重建方程，直到不再严重共线**。
+- 局限：可能误删有意义变量。
+
+### 2. 增大样本量
+$\text{var}(\hat\beta_1)=\sigma^2/[(1-r_{12}^2)L_{11}]$，增大 $n$ → 增大 $L_{11}$ → 抵消部分影响。让 $n \gg p$。
+- 局限：样本量常无法控制；新样本质量难保证。
+
+### 3. 有偏估计（重点预告）
+牺牲无偏性换稳定性——用有偏但方差更小的估计代替 OLS。
+
+> **第七章岭回归**：$(X'X)^{-1}$ 因 $|X'X|\approx0$ 爆炸 → 给对角线加小正数 $k$，让 $(X'X+kI)$ 稳定可逆。
+> $$\hat\beta(k)=(X'X+kI)^{-1}X'y$$
+
+---
+
+## 本章一句话总结
+
+多重共线性 = 自变量线性相关 $\Leftrightarrow$ $|X'X|\approx0$ → $(X'X)^{-1}$ 爆炸 → **系数方差大 $\dfrac{1}{1-r^2}$、不稳定、精度低、符号反常、F 显著但 t 不显著**；
+
+诊断：**直观判断（有无）+ VIF≥10（一一对应）+ 条件数 κ≥1000（整体）**；
+
+消除：**剔除变量、增大样本量、有偏估计（→岭回归）**。
+
+</script>
+<script type="text/markdown" data-id="ch07" data-label="07" data-theme="beta">
+# 第七章 岭回归
+
+> 第六章"有偏估计"伏笔的正式展开。
+> 核心：治多重共线性的**有偏估计**——给 $X'X$ 对角线加 $k$，让它稳定可逆。
+
+---
+
+## 一、为什么需要岭回归
+
+第六章已埋引子：自变量强相关时 $|X'X|\approx0$，OLS $\hat\beta=(X'X)^{-1}X'y$ 方差巨大、偏差大、符号反常。
+
+**课件例子**：真实模型 $y=10+2x_1+3x_2+\varepsilon$，$x_1,x_2$ 相关系数 **0.986**，OLS 估出 $\hat\beta_1=11.31$、$\hat\beta_2=-6.59$（真值 2 和 3）→ **面目全非**。这就是共线性毁掉 OLS 的样子。
+
+---
+
+## 二、岭估计的核心想法
+
+病根是 $|X'X|\approx0$（接近奇异）→ 给对角线加小正数 $k$：
+
+$$\boxed{\hat\beta(k) = (X'X + kI)^{-1}X'y}$$
+
+$k$ 称**岭参数**。原理（特征根）：$X'X$ 特征根 $\lambda_1,\dots,\lambda_{p+1}$（有接近 0 的）→ 加 $kI$ 后变成 $\lambda_i+k$，**不再接近 0** → 矩阵远离奇异、稳定可逆。
+
+> **必记边界**：
+> - $k=0$ → 岭估计退化为 **OLS**
+> - $k$ 越大 → 镇压共线性越强，但偏差越大
+
+例子里 $k:0\to3$，$\hat\beta_1(k)$ 从 11.31 收缩逼近 2，$\hat\beta_2(k)$ 从 $-6.59$ 爬回 1.37 → **把被扭曲的系数掰回正轨**。
+
+---
+
+## 三、岭估计的四大性质（重点）
+
+**(1) 有偏性**：只要 $k\neq0$，
+
+$$E[\hat\beta(k)] = (X'X+kI)^{-1}X'X\beta \neq \beta$$
+
+> 岭估计是**有偏估计**——和 OLS 最本质的区别，**主动放弃无偏性**。
+
+**(2) 方差更小**：
+
+$$D[\hat\beta(k)] = \sigma^2(X'X+kI)^{-1}X'X(X'X+kI)^{-1}$$
+
+> 核心：**牺牲无偏性，换更小方差、更高精度。**
+
+**(3) 压缩性（正则化）**：任意 $k>0$，
+
+$$\|\hat\beta(k)\| < \|\hat\beta\|$$
+
+> 系数整体往 0 压缩 = 正则化/惩罚。
+
+**(4) 存在更优 k**：存在 $k>0$ 使 $MSE[\hat\beta(k)] < MSE[\hat\beta]$。
+
+**均方误差分解式（必背、爱考）**：
+
+$$\boxed{MSE(\hat\theta) = E[\hat\theta-\theta]^2 = \text{Var}(\hat\theta) + \text{Bias}(\hat\theta)^2}$$
+
+> **理解整章的钥匙**：MSE = 方差 + 偏差²。OLS 偏差=0 但方差巨大；岭估计制造一点偏差、砍掉一大块方差。**只要"方差减少量 > 偏差²增加量"，总 MSE 更小**——这就是"牺牲无偏换精度"的依据。
+
+---
+
+## 四、岭迹分析
+
+$\hat\beta_j(k)$ 随 $k\in(0,\infty)$ 变化的曲线 = **岭迹**，用于分析变量作用、关系、选变量。
+
+典型岭迹（理解即可）：
+
+| 图 | 现象 | 解读 |
+|---|---|---|
+| (a) | $k=0$ 系数大，一增 $k$ 迅速趋 0 | 变量**不重要，可剔除** |
+| (b) | $k=0$ 系数≈0，增 $k$ 后变大 | 变量**其实重要** |
+| (c) | 系数随 $k$ 从正变负 | OLS 符号判断不可信 |
+| (d) | 两系数剧烈波动但**和稳定** | 两变量**强共线性**，留一个即可 |
+| (e) | 全部岭迹乱成一团 | OLS 不可信 |
+| (f) | 全部平稳 | 可放心用 OLS |
+
+**用岭迹选变量**：剔除"稳定但绝对值很小""不稳定且振荡趋零""很不稳定"的自变量。
+
+---
+
+## 五、岭参数 k 的选择
+
+理论最优 $k$ 使 $MSE[\hat\beta(k)]$ 最小，但依赖未知 $\beta,\sigma^2$，**无公认最优法**。两种实用法：
+
+**(1) 岭迹法**：选 $k$ 使——各系数岭估计**基本稳定**、**无不合理符号**、**残差平方和增加不太多**。
+> 缺点：**主观，缺乏严格理论依据**。
+
+**(2) 方差扩大因子法**：岭估计的 VIF 为 $D[\hat\beta(k)]$ 对角元 $c_{jj}(k)$，随 $k$ 增大而减小。
+> 经验：**选 $k$ 使所有 $c_{jj}(k)\le10$**。
+
+---
+
+## 本章一句话总结
+
+岭回归 = 治多重共线性的**有偏估计**：$\hat\beta(k)=(X'X+kI)^{-1}X'y$，加 $k$ 让特征根远离 0、矩阵稳定可逆；**有偏、方差更小、压缩系数**；靠 **MSE=方差+偏差²** 说明"牺牲无偏换精度"为何更优；$k$ 选择靠**岭迹法/方差扩大因子法**；$k=0$ 退化为 OLS。
+
+</script>
+<script type="text/markdown" data-id="ch08" data-label="08" data-theme="beta">
+# 第八章 主成分回归和偏最小二乘回归
+
+> 与第七章并列的另一类治共线性思路：**不直接用 y 对 x 回归，而是先把相关的 x 压缩成几个互不相关的"综合变量"，再回归，最后还原。**
+
+---
+
+## 总览
+
+| 方法 | 综合变量 | 是否用到 y |
+|---|---|---|
+| 主成分回归 | 主成分 | **否**（只看 x 自身信息）|
+| 偏最小二乘 | $t_1,\dots,t_r$ | **是**（结合 y 信息）|
+
+---
+
+## 一、主成分
+
+### 1. 思想
+
+> **把多个线性相关的变量，组合成几个线性无关的新变量（主成分），在不损失太多信息下降维。**
+
+主成分是原始变量的**线性组合**。
+
+### 2. 定义
+
+对 $x=(x_1,\dots,x_p)'$ 做线性变换 $z_j = \alpha_j' x$，满足三条件即为主成分：
+
+1. 系数为单位向量：$\alpha_j'\alpha_j = 1$
+2. 互不相关：$\text{cov}(z_i,z_j)=0,\ i\neq j$
+3. **方差最大化**：$z_1$ 是所有线性组合中方差最大的；$z_2$ 是与 $z_1$ 不相关的组合中方差最大的；以此类推。
+
+### 3. 求法（特征分解）
+
+设协方差阵 $\Sigma$ 的特征根 $\lambda_1\ge\lambda_2\ge\dots\ge\lambda_p$，对应标准正交特征向量 $\gamma_1,\dots,\gamma_p$，则第 $j$ 个主成分：
+
+$$z_j = \gamma_j' x, \qquad \Gamma'\Sigma\Gamma = \Lambda = \text{diag}(\lambda_1,\dots,\lambda_p)$$
+
+### 4. 性质（重点）
+
+- 主成分方差 $\text{var}(z_j) = \lambda_j$，协方差阵 $\text{cov}(z) = \Lambda$（对角，故互不相关）
+- **方差之和守恒**：$\sum\lambda_j = \sum\sigma_{jj}$（主成分总方差 = 原变量总方差，信息不丢失）
+
+**方差贡献率（核心概念）**：
+
+$$\text{第 } j \text{ 个主成分贡献率} = \frac{\lambda_j}{\lambda_1+\dots+\lambda_p}$$
+$$\text{前 } j \text{ 个累积贡献率} = \frac{\lambda_1+\dots+\lambda_j}{\lambda_1+\dots+\lambda_p}$$
+
+> 贡献率反映主成分保留信息的比例。
+
+---
+
+## 二、主成分回归
+
+### 1. 用途
+
+- $n > p$ 时 OLS 可用；**$n < p$ 时 $X'X$ 不可逆，OLS 失效**——主成分回归仍可用。
+- 用少数 $r$ 个主成分提取 $x$ 的信息，建 y 对主成分的回归，再还原到原变量。
+
+### 2. 步骤
+
+1. 自变量中心标准化，算 $X^{*\prime}X^*$ 的特征根；
+2. 选前 $r$ 个主成分（**累积贡献率超过给定阈值**，如 80%）；
+3. y 对这 $r$ 个主成分做 OLS；
+4. 用主成分与原变量的线性关系**还原**为 y 对原始自变量的方程。
+
+> 课件例子：第一主成分贡献率 **99.071%**，仅用它一个就含 5 个原变量 99% 以上信息。
+
+### 3. 主成分估计 $\tilde\beta$ 的性质
+
+线性变换、**有偏性**、压缩性 $\|\tilde\beta\| < \|\hat\beta\|$、选适当 $r$ 可使 $MSE(\tilde\beta) < MSE(\hat\beta)$。
+
+**选几个主成分？**
+- 略去特征值接近 0 的主成分；
+- 选前 $r$ 个使**累积方差贡献率**超过预定值。
+
+---
+
+## 三、偏最小二乘（PLS）
+
+### 1. 与主成分回归的本质区别（爱考）
+
+> - **主成分回归**：找线性组合时**与 y 无关**，只看 x 自身信息；
+> - **偏最小二乘**：找线性组合时**结合了 y 的信息**。
+
+### 2. 流程（理解即可）
+
+样本已中心化。基础是一元回归系数 $\hat\beta = \dfrac{x'y}{x'x}$，反复使用：
+
+1. y 对每个 $x_j$ 单独回归，把诸 $\dfrac{x_j'y}{x_j'x_j}x_j$ 加权和作为第一个线性组合 $t_1$（权重取 $\omega_j=x_j'x_j$，则 $t_1 = \sum(x_j'y)x_j$）；
+2. y 对 $t_1$ 回归得 $\hat y(t_1)$，残差 $y^{(1)} = y - \hat y(t_1)$ 不再含 $t_1$ 信息；
+3. 各 $x_j$ 对 $t_1$ 回归，取残差 $x_j^{(1)}$ 不含 $t_1$ 信息；
+4. 对 $y^{(1)}, x_j^{(1)}$ **重复**上述过程，逐步求得 $t_1,t_2,\dots,t_r$（$r$ = $X'X$ 的秩）；
+5. y 对 $t_1,\dots,t_r$ 做 OLS，再还原到原始变量。
+
+---
+
+## 本章一句话总结
+
+不直接用 y 对 x 回归，而是**先构造几个综合变量（原始 x 的线性组合），用 y 对综合变量回归，再还原**：
+- **主成分回归**：综合变量 = 主成分（特征分解，按累积方差贡献率选，**与 y 无关**）；
+- **偏最小二乘**：综合变量 = $t_1,\dots,t_r$（**结合 y 信息**构造）。
+两者都能处理共线性，主成分估计有偏、压缩、可降 MSE。
+
+</script>
+<script type="text/markdown" data-id="ch09" data-label="09" data-theme="y">
+# 第九章 非线性回归
+
+> 因变量与自变量是**曲线关系**时怎么办。分三类：能线性化的、多项式回归、真·非线性。
+
+---
+
+## 一、可转化为线性的曲线回归
+
+有些非线性模型可通过**对 x 或 y 变换**转成线性，再用 OLS。
+
+> **关键原则**：线性是针对**未知参数**而言。新引进的自变量**只能依赖原始变量，不能与未知参数有关**。
+
+### 几种典型
+
+**1) $y = \beta_0 + \beta_1 e^{bx} + \varepsilon$（$b$ 已知）**
+令 $x' = e^{bx}$ → $y = \beta_0 + \beta_1 x' + \varepsilon$（线性）。
+
+**2) 多项式 $y = \beta_0 + \beta_1 x + \dots + \beta_p x^p + \varepsilon$**
+令 $x_1=x, x_2=x^2,\dots,x_p=x^p$ → 一元 $p$ 次多项式**转化为 $p$ 元线性回归**。
+
+**3) $y = a e^{bx} e^{\varepsilon}$（$a,b$ 未知，乘性误差）**
+两边取对数：$\ln y = \ln a + bx + \varepsilon$ → 令 $y'=\ln y$ 即线性。**可线性化。**
+
+**4) $y = a e^{bx} + \varepsilon$（$a,b$ 未知，加性误差）**
+**不能**取对数线性化，只能用**非线性最小二乘**。
+
+> **重要结论**：能否线性化，既取决于**回归函数形式**，也取决于**误差项形式**（乘性误差 vs 加性误差）。同样的 $ae^{bx}$，乘性误差能线性化，加性误差不能。
+
+---
+
+## 二、多项式回归
+
+容易转成多元线性回归，应用广泛。
+
+- 一元二次：$y = \beta_0 + \beta_1 x + \beta_{11}x^2 + \varepsilon$（$\beta_1$ 线性效应、$\beta_{11}$ 二次效应系数）
+- 一元三次：$y = \beta_0 + \beta_1 x + \beta_{11}x^2 + \beta_{111}x^3 + \varepsilon$
+- 二元二次：$y = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \beta_{11}x_1^2 + \beta_{22}x_2^2 + \beta_{12}x_1 x_2 + \varepsilon$
+  - 交叉项 $x_1 x_2$ 表示**交互作用**，$\beta_{12}$ 称**交互影响系数**。
+
+**做法**：令 $x_{11}=x_1^2, x_{12}=x_1 x_2,\dots$ 把高次/交叉项当新变量 → 转成多元线性回归 → 参数多于样本时用**逐步回归**逐个引入。
+
+---
+
+## 三、真·非线性模型
+
+### 1. 非线性最小二乘
+
+一般形式 $y_i = f(x_i, \theta) + \varepsilon_i$。仍用最小二乘，求使
+
+$$Q(\theta) = \sum_{i=1}^n (y_i - f(x_i,\theta))^2$$
+
+最小的 $\hat\theta$，称**非线性最小二乘估计**。对 $\theta$ 求偏导得正规方程组，一般**无解析解，用牛顿迭代法求解**。
+
+> **重要差异**：非线性回归中**平方和分解式 $SST=SSR+SSE$ 不再成立**！但仍可定义相关指数 $R^2 = 1 - SSE/SST$。
+
+### 2. 应用：柯布-道格拉斯生产函数
+
+$$y = A K^\alpha L^\beta$$
+
+（y=GDP，K=资金，L=就业人数）。两种误差设置：
+
+- **乘性误差** $y = AK^\alpha L^\beta e^\varepsilon$：两边取对数 → $\ln y = \ln A + \alpha\ln K + \beta\ln L + \varepsilon$ → 线性化求解。认为 y **异方差**。
+- **加性误差** $y = AK^\alpha L^\beta + \varepsilon$：只能用**非线性最小二乘**（常以乘性误差解为初值）。认为 y **等方差**。
+
+### 3. 选择非线性模型的步骤
+
+1. **确定曲线类型**：散点图 + 专业知识；
+2. **估计参数**：能转化就转化为线性模型，否则非线性最小二乘。
+
+---
+
+## 本章一句话总结
+
+非线性回归三类：
+1. **可线性化的曲线回归**——变换 x 或 y（注意乘性/加性误差决定能否线性化）；
+2. **多项式回归**——高次/交叉项当新变量，转成多元线性回归；
+3. **真·非线性**——非线性最小二乘（牛顿迭代，$SST=SSR+SSE$ 不成立，$R^2=1-SSE/SST$）。
+C-D 生产函数 $y=AK^\alpha L^\beta$ 是经典例子。
+
+</script>
+<script type="text/markdown" data-id="ch10" data-label="10" data-theme="y">
+# 第十章 含定性变量的回归模型
+
+> 处理**非数量型变量**（性别、季节、是否…）。分两面：定性变量做**自变量**、定性变量做**因变量**（→ Logistic 回归）。
+
+---
+
+## 一、自变量含定性变量
+
+**定性变量**：非数量型（性别、季节等）。**处理：引入虚拟变量（0-1 变量）数量化。**
+
+### 1. 两类取值 → 一个 0-1 变量
+
+例：粮食产量 $y$、施肥量 $x$，加入气候 $D$（正常=1，干旱=0）：
+
+$$y_i = \beta_0 + \beta_1 x_i + \beta_2 D_i + \varepsilon_i$$
+
+分解：
+- 干旱（$D=0$）：$E(y) = \beta_0 + \beta_1 x$
+- 正常（$D=1$）：$E(y) = (\beta_0 + \beta_2) + \beta_1 x$
+
+> **$\beta_2$ 的含义**：正常年份比干旱年份**多出的产量**（两类之差），不是绝对产量。
+> 此模型假设两条回归线**斜率相同**（施肥与气候无交互影响）。
+
+### 2. 系数意义的深层理解（爱考）
+
+学历对储蓄例子：$\hat y = -7977 + 3826x_1 - 3700x_2$。
+- 回归算出高学历比低学历**少存 3700 元**；
+- 直接按样本均值算差值却是 2050 元。
+- **为什么不同**？回归的 3700 是**家庭收入相等时**的差值（消除了收入影响），样本差值 2050 包含了收入影响。**这正是多元回归系数"控制其它变量"的意义。**
+
+### 3. 交互效应
+
+若斜率也随类别变，加**交叉项**：
+
+$$y_i = \beta_0 + \beta_1 x_{i1} + \beta_2 x_{i2} + \beta_3 x_{i1}x_{i2} + \varepsilon_i$$
+
+- 高学历（$x_2=1$）：$y = (\beta_0+\beta_2) + (\beta_1+\beta_3)x_1$（截距、斜率都变）
+- 低学历（$x_2=0$）：$y = \beta_0 + \beta_1 x_1$
+
+### 4. 多值定性变量（重点规则）
+
+季节有 4 个值。若引入 4 个 0-1 变量 $x_1+x_2+x_3+x_4=1$ → **完全多重共线性**！
+
+> **规则**：定性变量有 $k$ 个取值，**只引入 $k-1$ 个 0-1 变量**（去掉一个作基准）。如去掉 $x_4$，则 $x_1=x_2=x_3=0$ 表示冬季。
+
+---
+
+## 二、因变量是定性变量
+
+因变量只有两个结果（成功/失败、是/否）→ 用 0-1 变量表示，即**二分类问题**。
+
+### 关键洞察：回归均值 = 概率
+
+设 $y$ 取 0/1，$P(y=1)=\pi_i$，则
+
+$$E(y_i) = 1\cdot\pi_i + 0\cdot(1-\pi_i) = \pi_i = \beta_0 + \beta_1 x_i$$
+
+> **0-1 因变量时，回归均值 = 给定 x 时 $y=1$ 的概率。**
+
+### 直接用线性回归的三个问题
+
+1. **离散非正态误差**：$\varepsilon_i$ 只能取两个值（$1-\pi_i$ 或 $-\pi_i$），两点分布，**正态假设失效**；
+2. **零均值异方差**：$E(\varepsilon_i)=0$ 仍成立，但 $D(\varepsilon_i) = \pi_i(1-\pi_i)$ **随 x 变化（异方差）**；
+3. **范围限制**：概率必须 $0\le\pi_i\le1$，但 $\beta_0+\beta_1 x_i$ **会超出 [0,1]**。
+
+> 这三个问题（尤其第 3 个）正是要引入 Logistic 回归的原因。
+
+---
+
+## 三、Logistic 回归模型
+
+### 1. Logit 变换（核心）
+
+为让 $\pi_i$ 与 $\beta_0+\beta_1 x_i$ 取值范围一致，对 $\pi_i$ 做 **Logit 变换**（对数几率 log odds）：
+
+$$g(\pi_i) = \log\frac{\pi_i}{1-\pi_i} = \beta_0 + \beta_1 x_i$$
+
+逆变换得 **Logistic 函数**（S 形，值域 (0,1)）：
+
+$$\pi_i = \frac{e^{\beta_0+\beta_1 x_i}}{1+e^{\beta_0+\beta_1 x_i}} = \frac{1}{1+e^{-\beta_0-\beta_1 x_i}}$$
+
+> 把 $\pi$ 牢牢压在 (0,1) 内，解决了"概率超界"问题。
+
+### 2. 参数估计：最大似然（MLE）
+
+$y_i$ 服从 0-1 分布，$P(y_i) = \pi_i^{y_i}(1-\pi_i)^{1-y_i}$。似然函数取对数：
+
+$$\ln L = \sum_{i=1}^n \left[y_i(\beta_0+\beta_1 x_{i1}+\dots) - \ln(1+e^{\beta_0+\beta_1 x_{i1}+\dots})\right]$$
+
+> Logistic 回归**用最大似然法估参数**（不是最小二乘）。
+
+### 3. Probit 回归
+
+另一种变换：用标准正态分布函数 $\Phi$，令 $\Phi^{-1}(\pi_i) = \beta_0 + \beta_1 x_{i1} + \dots$，称 **Probit 回归（单位概率回归）**。
+
+---
+
+## 四、广义线性模型（GLM）
+
+线性模型的推广，两方面：
+
+1. 存在严增可微的**联系函数 $g$**，使 $g[E(y_i)] = \beta_0 + \beta_1 x_{i1} + \dots$；
+2. $y_i$ 独立、属于**指数型分布族**（正态、泊松、二项等）。
+
+**GLM 与"变换因变量"的区别（爱考辨析）**：
+- **GLM**：$y_i = g^{-1}(\beta_0+\dots) + \varepsilon_i$（误差在变换**外面**）
+- **变换 y**：$g(y_i) = \beta_0+\dots+\varepsilon_i$，即 $y_i = g^{-1}(\beta_0+\dots+\varepsilon_i)$（误差在变换**里面**）
+
+---
+
+## 五、参数 vs 非参数模型
+
+| | 参数回归 | 非参数回归 $y=m(x)+\varepsilon$ |
+|---|---|---|
+| 函数形式 | 预先假定（由参数确定）| 自由，由数据决定 |
+| 优点 | 精度高、可小样本推断、参数有明确含义 | 稳健性高、不需分布假设 |
+| 缺点 | 限制多、假设不满足时拟合差 | 收敛慢、需大样本、**维数灾难**（仅低维准确）|
+
+---
+
+## 本章一句话总结
+
+定性变量做**自变量**：引入 0-1 虚拟变量（$k$ 个取值用 $k-1$ 个），系数 = 类间之差（控制其它变量后）；
+定性变量做**因变量**：回归均值 = 概率，但线性回归有"非正态/异方差/超界"三问题 → **Logistic 回归**（Logit 变换压进 (0,1)，最大似然估参数）；
+**GLM** 用联系函数 + 指数族统一推广；非参数模型自由但有维数灾难。
+
+</script>
+<script type="text/markdown" data-id="ch11" data-label="11" data-theme="all">
+# 第十一章 总结（考试重点地图）
+
+> 柴老师把全课围绕 **$y = X\beta + \varepsilon$** 拆成四大主题。这是复习与考试的总纲。
+
+$$\boxed{y = X\beta + \varepsilon}$$
+
+| 主题 | 研究对象 | 对应章节 |
+|---|---|---|
+| **系数 $\beta$** | 怎么估、怎么检验 | 第 2、3、6、7、8 章 |
+| **误差 $\varepsilon$** | 假设与诊断 | 第 2、4 章 |
+| **自变量 $X$** | 怎么选 | 第 5、6 章 |
+| **因变量 $y$** | 预测、控制、特殊类型 | 第 2、9、10 章 |
+
+---
+
+## 一、系数 β
+
+### 估计
+
+**一元 OLS**：$\hat\beta_1 = \dfrac{L_{xy}}{L_{xx}}$，$\hat\beta_0 = \bar y - \hat\beta_1\bar x$
+
+**多元 OLS**：$\hat\beta = (X'X)^{-1}X'y$（正规方程 $X'X\hat\beta = X'y$）
+
+### 性质
+
+- 线性、无偏 $E(\hat\beta)=\beta$、方差 $D(\hat\beta)=\sigma^2(X'X)^{-1}$
+- **BLUE**（高斯-马尔科夫定理：最优线性无偏估计）
+- **帽子矩阵** $H = X(X'X)^{-1}X'$：对称、幂等，$\sum h_{ii}=p+1$
+
+### 检验
+
+- 平方和分解：$SST = SSR + SSE$
+- **F 检验**（整方程）：$F = \dfrac{SSR/p}{SSE/(n-p-1)}$
+- **t 检验**（单系数）：$t_j = \dfrac{\hat\beta_j}{\sqrt{c_{jj}}\hat\sigma}$
+- **偏 F 检验**（单变量净贡献）：$F_j = t_j^2$
+- $R^2 = SSR/SST$
+- **标准化回归系数**（比较重要性）：$\hat\beta_j^* = \sqrt{L_{jj}/L_{yy}}\,\hat\beta_j$
+
+### 区间估计
+
+$\hat\beta_j \pm t_{\alpha/2}\sqrt{c_{jj}}\,\hat\sigma$
+
+### 有偏估计（治共线性）
+
+- **岭估计**：$\hat\beta(k) = (X'X+kI)^{-1}X'y$（牺牲无偏换精度，岭迹法/VIF≤10 选 $k$）
+- **主成分估计**：累积贡献率 ≥ 80%
+
+---
+
+## 二、误差 ε
+
+### 基本假设
+
+G-M 条件：**等方差、不相关**，$E(\varepsilon)=0$，$\text{var}(\varepsilon)=\sigma^2 I$
+
+### 残差
+
+- $\text{var}(e_i) = (1-h_{ii})\sigma^2$（残差方差不等）
+- **学生化残差** $SRE_i = \dfrac{e_i}{\hat\sigma\sqrt{1-h_{ii}}}$，$|SRE|>3$ 为异常
+
+### 异方差
+
+- **Spearman 检验**：$r_s = 1 - \dfrac{6}{n(n^2-1)}\sum d_i^2$，$t = \dfrac{\sqrt{n-2}\,r_s}{\sqrt{1-r_s^2}}$
+- **加权最小二乘**：$\hat\beta_w = (X'WX)^{-1}X'Wy$（大方差→小权重）
+
+### 自相关
+
+- **DW 检验**：$DW = \dfrac{\sum(e_t-e_{t-1})^2}{\sum e_t^2} \approx 2(1-\hat\rho)$
+- 查 $d_L, d_U$ 判断；DW≈2 无自相关
+- **迭代法、差分法**消除
+
+---
+
+## 三、自变量 X
+
+### 变量选择
+
+- 全模型 / 选模型；所有子集 $2^m$ 个
+- 准则：$R_a^2$（越大越好）、$AIC = n\ln(SSE)+2p$、$BIC = n\ln(SSE)+\ln(n)p$（越小越好）
+- **逐步回归**：前进（只进不出）、后退（只出不进）、逐步（有进有出）
+
+### 多重共线性
+
+- $|X'X| \approx 0$
+- **VIF** $= \dfrac{1}{1-R_j^2} \ge 10$ 严重（一一对应）
+- **条件数** $\kappa = \dfrac{\lambda_{\max}}{\lambda_{\min}} \ge 1000$ 严重（不对应单变量）
+
+---
+
+## 四、因变量 y
+
+### 预测与控制
+
+**两种区间预测（易错点）**：
+- 预测均值 $E(y_0)$：$\hat y_0 \pm t_{\alpha/2}\sqrt{h_{00}}\,\hat\sigma$
+- 预测单值 $y_0$：$\hat y_0 \pm t_{\alpha/2}\sqrt{1+h_{00}}\,\hat\sigma$（多一份 $\sigma^2$，区间更宽）
+
+### Box-Cox 变换
+
+变 $y$，最大似然选 $\lambda$
+
+### 三类异常点
+
+| 类型 | 判据 |
+|---|---|
+| 离群点 | $\|SRE_i\| > 3$ |
+| 高杠杆点 | $h_{ii} > 2\bar h$，$\bar h=(p+1)/n$ |
+| 强影响点 | Cook 距离 $D_i > 1$ |
+
+### 定性变量
+
+- **自变量**：0-1 虚拟变量（$k$ 值用 $k-1$ 个），$\beta$ = 两类之差
+- **因变量** → **Logistic 回归**：Logit 变换 $\log\dfrac{\pi}{1-\pi}=\beta_0+\beta_1 x$，MLE 估参数
+- **GLM**：联系函数 + 指数族
+
+### 非线性
+
+- 可线性化曲线回归（注意乘性/加性误差）
+- 多项式回归
+- 非线性最小二乘（$SST=SSR+SSE$ 不成立）
+
+---
+
+## 成绩组成
+
+考勤 10% + 自主学习 10% + 作业 15% + 应用 15% + **期末 50%**
+（**卷面 < 50 分总评不及格**）
+
+---
+
+## 必背公式速记表
+
+| 公式 | 内容 |
+|---|---|
+| $\hat\beta_1 = L_{xy}/L_{xx}$ | 一元 OLS |
+| $\hat\beta = (X'X)^{-1}X'y$ | 多元 OLS |
+| $D(\hat\beta) = \sigma^2(X'X)^{-1}$ | 系数协方差阵 |
+| $H = X(X'X)^{-1}X'$ | 帽子矩阵（对称幂等）|
+| $SST = SSR + SSE$ | 平方和分解 |
+| $F = \dfrac{SSR/p}{SSE/(n-p-1)}$ | F 检验 |
+| $F_j = t_j^2$ | 偏 F = t² |
+| $\hat\beta_j^* = \sqrt{L_{jj}/L_{yy}}\hat\beta_j$ | 标准化系数 |
+| $SRE_i = \dfrac{e_i}{\hat\sigma\sqrt{1-h_{ii}}}$ | 学生化残差 |
+| $\hat\beta_w = (X'WX)^{-1}X'Wy$ | 加权最小二乘 |
+| $DW \approx 2(1-\hat\rho)$ | DW 检验 |
+| $AIC = n\ln(SSE)+2p$ | AIC 准则 |
+| $VIF = 1/(1-R_j^2)$ | 方差扩大因子 |
+| $\hat\beta(k) = (X'X+kI)^{-1}X'y$ | 岭估计 |
+| $MSE = \text{Var} + \text{Bias}^2$ | 均方误差分解 |
+| $\hat y_0 \pm t_{\alpha/2}\sqrt{1+h_{00}}\hat\sigma$ | 单值预测区间 |
+| $\pi = \dfrac{1}{1+e^{-\beta_0-\beta_1 x}}$ | Logistic 函数 |
+
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script>
+const THEME_LABEL = {beta:"系数 β", eps:"误差 ε", X:"自变量 X", y:"因变量 y", ink:"概览", all:"全主题"};
+
+// --- math-protected markdown rendering (protect math BEFORE marked) ---
+function renderMarkdown(md){
+  const store=[];
+  const stash = (m)=>{ store.push(m); return "\u0000MATH"+(store.length-1)+"\u0000"; };
+  md = md.replace(/\$\$([\s\S]+?)\$\$/g, stash);
+  md = md.replace(/\\\[([\s\S]+?)\\\]/g, stash);
+  md = md.replace(/\\\(([\s\S]+?)\\\)/g, stash);
+  md = md.replace(/\$([^\$\n]+?)\$/g, stash);
+  let h = marked.parse(md, {gfm:true, breaks:false});
+  h = h.replace(/\u0000MATH(\d+)\u0000/g, (m,i)=> store[+i]);
+  return h;
+}
+
+// build sections from payload
+const payload = document.querySelectorAll('script[type="text/markdown"]');
+const content = document.getElementById('content');
+payload.forEach(node=>{
+  const id=node.dataset.id, theme=node.dataset.theme, label=node.dataset.label;
+  const sec=document.createElement('section');
+  sec.className='section flag-'+theme; sec.id=id;
+  const flag=document.createElement('div');
+  flag.className='chapter-flag';
+  flag.innerHTML='<span class="cnum">'+label+'</span><span class="ctheme">'+(THEME_LABEL[theme]||'')+'</span>';
+  const body=document.createElement('div');
+  body.className='md';
+  body.innerHTML=renderMarkdown(node.textContent.trim());
+  // wrap tables for horizontal scroll
+  body.querySelectorAll('table').forEach(t=>{
+    const w=document.createElement('div'); w.className='tbl-wrap';
+    t.parentNode.insertBefore(w,t); w.appendChild(t);
+  });
+  sec.appendChild(flag); sec.appendChild(body);
+  content.appendChild(sec);
+});
+
+// render all math
+function renderAllMath(){
+  renderMathInElement(document.body,{
+    delimiters:[
+      {left:"$$",right:"$$",display:true},
+      {left:"\\[",right:"\\]",display:true},
+      {left:"$",right:"$",display:false},
+      {left:"\\(",right:"\\)",display:false}
+    ],
+    throwOnError:false, errorColor:"#C2483A"
+  });
+}
+renderAllMath();
+
+// hero equation (color-coded)
+try{
+  katex.render("\\textcolor{#3A56AB}{y}=\\textcolor{#1A8A73}{X}\\textcolor{#B07A18}{\\beta}+\\textcolor{#C2483A}{\\varepsilon}",
+    document.getElementById('hero-eq'), {throwOnError:false});
+}catch(e){ document.getElementById('hero-eq').textContent="y = Xβ + ε"; }
+
+// scroll-spy
+const links=[...document.querySelectorAll('.toc-link')];
+const map={}; links.forEach(l=>map[l.dataset.target]=l);
+const spy=new IntersectionObserver((entries)=>{
+  entries.forEach(en=>{
+    if(en.isIntersecting){
+      links.forEach(l=>l.classList.remove('active'));
+      const a=map[en.target.id]; if(a){a.classList.add('active');
+        a.scrollIntoView({block:"nearest"});}
+    }
+  });
+},{rootMargin:"-45% 0px -50% 0px", threshold:0});
+document.querySelectorAll('.section').forEach(s=>spy.observe(s));
+
+// progress bar
+const prog=document.getElementById('progress');
+const totop=document.getElementById('totop');
+function onScroll(){
+  const h=document.documentElement;
+  const sc=h.scrollTop, max=h.scrollHeight-h.clientHeight;
+  prog.style.width=(max>0? (sc/max*100):0)+"%";
+  totop.classList.toggle('show', sc>600);
+}
+document.addEventListener('scroll',onScroll,{passive:true}); onScroll();
+totop.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+
+// legend jump -> first section of that theme
+document.querySelectorAll('.legend a').forEach(a=>{
+  a.addEventListener('click',e=>{
+    e.preventDefault();
+    const th=a.dataset.jump;
+    const sec=document.querySelector('.section.flag-'+th);
+    if(sec) sec.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+});
+
+// mobile toc
+const toc=document.getElementById('toc'), scrim=document.getElementById('scrim'), mbtn=document.getElementById('mtocBtn');
+function closeToc(){toc.classList.remove('open');scrim.classList.remove('show');}
+mbtn.addEventListener('click',()=>{toc.classList.toggle('open');scrim.classList.toggle('show');});
+scrim.addEventListener('click',closeToc);
+toc.querySelectorAll('.toc-link').forEach(l=>l.addEventListener('click',closeToc));
+
+// font-size controls
+document.querySelectorAll('.toc-tools [data-fs]').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.body.classList.remove('fs-sm','fs-lg');
+    if(b.dataset.fs==='sm')document.body.classList.add('fs-sm');
+    if(b.dataset.fs==='lg')document.body.classList.add('fs-lg');
+  });
+});
+</script>
+</body>
+</html>
